@@ -5,22 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A 站演示 · 产品 1 水平滑动 · AQ 人机验证</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3ede1">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css">
 </head>
-<body class="demo-page">
+<body class="demo-page paper">
 <header class="demo-topbar">
   <div class="demo-topbar-inner">
     <a class="demo-site" href="/cs/"><span class="demo-site-dot">A</span>A 站 · 受保护页面演示</a>
-    <a href="/cs/" style="color:var(--muted);font-size:13px;text-decoration:none">← 返回体验列表</a>
+    <a class="demo-back" href="/cs/">← 返回体验列表</a>
   </div>
 </header>
 
 <main class="demo-main">
   <div class="demo-banner">
-    <span class="chip chip-accent">cs / p1 · 产品 1 · slide</span>
+    <span class="chip">cs / p1 · 产品 1 · slide</span>
     <h1>访问白皮书：如何确认一次访问来自人类</h1>
     <p>本页面模拟受保护的 A 站。点击下方按钮后，SDK 会生成 8–16 位随机校验码 CK 并跳转到 AQ API，由随机码抽取一种绘画拼图产品；完成验证后将携带票据回到本页并解锁全文。</p>
+    <div class="demo-meta"><span>模拟 A 站</span><span>AQ SDK v1.0.0</span><span>产品 1 / 4</span></div>
   </div>
 
   <div class="demo-pass" id="demo-pass" hidden>
@@ -37,7 +39,7 @@
       <p>同一 CK 与产品在任意设备上都会生成完全相同的画面、缺口、旋转角度与翻转序列；但换一个 CK，画面风格（油画、水墨画、几何、抽象）与拼图参数都会随之改变。验证端只需要 CK 即可复算目标坐标。</p>
       <h2>3. 坐标载入与风控评分</h2>
       <p>提交时，挑战页会先载入图块坐标（归一化的 x / y，以及滑动进度、角度、翻转位），随后与 CK 推导出的目标比对；同时收集环境特征与交互轨迹进行机器人评分。命中风控阈值会直接跳转 404 拦截页。</p>
-      <pre class="code">// 本页面实际使用的 SDK 调用
+      <pre class="code" data-title="sdk-example.js">// 本页面实际使用的 SDK 调用
 AQ.verify({ product: 1, siteKey: 'cs-p1' });
 
 AQ.handleReturn({
@@ -66,7 +68,7 @@ AQ.handleReturn({
   <div class="demo-fail" id="demo-fail"></div>
 </main>
 
-<script src="../sdk/aqbot.js"></script>
+<script src="/sdk/aqbot.js"></script>
 <script>
   AQ.handleReturn({
     onPass: function (payload) {
@@ -84,5 +86,6 @@ AQ.handleReturn({
     AQ.verify({ product: 1, siteKey: 'cs-p1' });
   });
 </script>
+<script src="/assets/js/site.js"></script>
 </body>
 </html>

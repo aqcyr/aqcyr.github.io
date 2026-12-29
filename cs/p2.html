@@ -5,22 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A 站演示 · 产品 2 滑动 · 旋转 · AQ 人机验证</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3ede1">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css">
 </head>
-<body class="demo-page">
+<body class="demo-page paper">
 <header class="demo-topbar">
   <div class="demo-topbar-inner">
     <a class="demo-site" href="/cs/"><span class="demo-site-dot">A</span>A 站 · 受保护页面演示</a>
-    <a href="/cs/" style="color:var(--muted);font-size:13px;text-decoration:none">← 返回体验列表</a>
+    <a class="demo-back" href="/cs/">← 返回体验列表</a>
   </div>
 </header>
 
 <main class="demo-main">
   <div class="demo-banner">
-    <span class="chip chip-accent">cs / p2 · 产品 2 · rotate</span>
+    <span class="chip">cs / p2 · 产品 2 · rotate</span>
     <h1>开发者中心：验证组件接入指南与示例清单</h1>
     <p>本页面模拟受保护的 A 站。产品 2 在图块水平移动的同时加入旋转运动，用户需要同时对准位置与角度；页面通过 SDK 跳转验证，通过后返回并解锁内容。</p>
+    <div class="demo-meta"><span>模拟 A 站</span><span>AQ SDK v1.0.0</span><span>产品 2 / 4</span></div>
   </div>
 
   <div class="demo-pass" id="demo-pass" hidden>
@@ -35,7 +37,7 @@
       <p>在产品 1 中，图块只沿水平方向运动；产品 2 让图块的角度随滑动进度线性变化，缺口也按同一角度旋转切出。攻击者不仅要找到水平位置，还要同时匹配角度，否则即使位置重合也无法完成拼图。</p>
       <p>由于 CK 固定后旋转函数完全确定，正常用户只需观察缺口朝向即可拖动滑块；验证端则通过 <span class="code-inline">rot</span> 与 <span class="code-inline">p</span> 两个量同时校验。</p>
       <h2>坐标载入格式</h2>
-      <pre class="code">// 挑战页提交时载入的坐标示例
+      <pre class="code" data-title="coords.json">// 挑战页提交时载入的坐标示例
 {
   "ck": "K7M2QX9W4T",
   "product": 2,
@@ -67,7 +69,7 @@
   <div class="demo-fail" id="demo-fail"></div>
 </main>
 
-<script src="../sdk/aqbot.js"></script>
+<script src="/sdk/aqbot.js"></script>
 <script>
   AQ.handleReturn({
     onPass: function (payload) {
@@ -85,5 +87,6 @@
     AQ.verify({ product: 2, siteKey: 'cs-p2' });
   });
 </script>
+<script src="/assets/js/site.js"></script>
 </body>
 </html>

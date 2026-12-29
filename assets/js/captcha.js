@@ -22,6 +22,7 @@
     this.product = Number(opts.product) || 1;
     this.ck = opts.ck;
     this.returnUrl = opts.returnUrl || '';
+    this.onNew = typeof opts.onNew === 'function' ? opts.onNew : null;
     this.target = core.deriveTarget(this.ck, this.product);
     this.W = this.target.W;
     this.H = this.target.H;
@@ -52,6 +53,7 @@
     return {
       env: env,
       trusted: true,
+      keyboard: false,
       downs: 0,
       moves: 0,
       ups: 0,
@@ -88,20 +90,32 @@
       '</div>'
     );
 
+    var idx = p < 10 ? '0' + p : String(p);
     this.root.innerHTML = [
       '<div class="challenge-shell">',
-        '<div class="challenge-meta">',
-          '<span class="chip chip-accent">产品 ' + p + ' · ' + esc(core.PRODUCTS[p - 1].name) + '</span>',
-          '<span class="chip">' + esc(t.styleName) + '</span>',
-          '<span class="chip">CK ' + esc(shortCk) + '</span>',
+        '<div class="challenge-head">',
+          '<div class="challenge-title">',
+            '<span class="challenge-index" aria-hidden="true">' + idx + '</span>',
+            '<div>',
+              '<span class="kicker">Verify · 人机验证</span>',
+              '<h1>' + esc(core.PRODUCTS[p - 1].name) + '</h1>',
+            '</div>',
+          '</div>',
+          '<div class="challenge-meta">',
+            '<span class="chip chip-gold">' + esc(t.styleName) + '</span>',
+            '<span class="chip">CK ' + esc(shortCk) + '</span>',
+          '</div>',
         '</div>',
-        '<div class="stage" id="aq-stage">',
-          '<canvas id="aq-scene" width="' + this.W + '" height="' + this.H + '"></canvas>',
-          '<canvas id="aq-piece" width="' + this.W + '" height="' + this.H + '"></canvas>',
+        '<div class="stage-frame">',
+          '<div class="stage" id="aq-stage"' + (p === 4 ? ' tabindex="0" role="application" aria-label="按住图块拖入缺口，或使用方向键移动图块"' : '') + '>',
+            '<canvas id="aq-scene" width="' + this.W + '" height="' + this.H + '"></canvas>',
+            '<canvas id="aq-piece" width="' + this.W + '" height="' + this.H + '"></canvas>',
+          '</div>',
         '</div>',
         sliderHtml,
         '<div class="challenge-actions">',
           '<button type="button" class="btn btn-primary" id="aq-submit">验证并继续</button>',
+          '<button type="button" class="btn btn-ghost" id="aq-new" title="换一个随机校验码">换一题</button>',
           '<button type="button" class="btn btn-ghost" id="aq-reset">重置</button>',
         '</div>',
         '<div class="aq-toast" id="aq-toast" role="status" aria-live="polite"></div>',
@@ -124,6 +138,7 @@
       thumb: this.root.querySelector('#aq-thumb'),
       submit: this.root.querySelector('#aq-submit'),
       reset: this.root.querySelector('#aq-reset'),
+      newBtn: this.root.querySelector('#aq-new'),
       toast: this.root.querySelector('#aq-toast'),
       overlay: this.root.querySelector('#aq-overlay'),
       overlayTitle: this.root.querySelector('#aq-overlay-title'),
@@ -354,13 +369,33 @@
       '<div class="success-mark"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
       '<div class="aq-overlay-title">验证通过</div>' +
       '<div class="aq-overlay-sub">坐标已载入并通过随机码校验，未检测到自动化行为。</div>' +
-      '<div class="ticket-box"><span>图形坐标</span>x = ' + payload.x + ' · y = ' + payload.y + ' · rot = ' + payload.r + '°</div>' +
-      '<div class="ticket-box ticket-long"><span>验证票据</span>' + esc(ticket) + '</div>' +
+      '<div class="coord-grid">' +
+        '<div class="coord-cell"><span>X</span><b>' + payload.x + '</b></div>' +
+        '<div class="coord-cell"><span>Y</span><b>' + payload.y + '</b></div>' +
+        '<div class="coord-cell"><span>ROT</span><b>' + payload.r + '°</b></div>' +
+      '</div>' +
+      '<div class="ticket-box"><span>验证票据</span>' + esc(ticket) + '</div>' +
       '<div class="overlay-actions">' +
-        '<a class="btn btn-primary" href="/cs/">前往体验页</a>' +
+        '<button type="button" class="btn btn-primary" id="aq-again">再验一次</button>' +
         '<a class="btn btn-ghost" href="/">返回首页</a>' +
       '</div>' +
     '</div>';
+    var again = document.getElementById('aq-again');
+    var self = this;
+    if (again) again.addEventListener('click', function () { self.newQuestion(); });
+  };
+
+  Challenge.prototype.newQuestion = function () {
+    if (this.onNew) { this.onNew(this); return; }
+    var nck = core.genCk(12);
+    core.setCookie('aq_ck', nck, 1800);
+    var p = new URLSearchParams();
+    p.set('ck', nck);
+    p.set('product', String(this.product));
+    if (this.returnUrl) p.set('return', this.returnUrl);
+    var site = core.getCookie('aq_site');
+    if (site) p.set('site', site);
+    location.replace('/api/?' + p.toString());
   };
 
   Challenge.prototype.botScore = function (now) {
@@ -369,8 +404,10 @@
     if (!t.trusted) score += 100;
     if (t.downs === 0) score += 65;
     var dur = t.firstDownT ? (now - t.firstDownT) : 0;
-    if (dur > 0 && dur < 180) score += 50;
-    else if (dur > 0 && dur < 400) score += 20;
+    if (!t.keyboard) {
+      if (dur > 0 && dur < 180) score += 50;
+      else if (dur > 0 && dur < 400) score += 20;
+    }
     if (t.moves < 2) score += 30;
     else if (t.moves < 4) score += 10;
 
@@ -378,7 +415,7 @@
       if (t.pSteps.length && t.pSteps.length <= 2) {
         if (Math.abs(t.pSteps[0]) > 0.25) score += 25;
       }
-      if (t.pSteps.length >= 4) {
+      if (!t.keyboard && t.pSteps.length >= 4) {
         var min = Infinity, max = 0, sum = 0, i;
         for (i = 0; i < t.pSteps.length; i++) {
           var d = Math.abs(t.pSteps[i]);
@@ -447,6 +484,13 @@
 
   Challenge.prototype.submit = function () {
     if (this.state !== 'idle') return;
+    if (this.tel.trusted && this.tel.downs === 0) {
+      var self0 = this;
+      this.el.stage.classList.add('shake');
+      setTimeout(function () { self0.el.stage.classList.remove('shake'); }, 520);
+      this.toast(this.product === 4 ? '请先按住图块，将它拖入缺口' : '请先拖动滑块完成拼图', true);
+      return;
+    }
     var now = performance.now();
     var score = this.botScore(now);
 
@@ -493,6 +537,11 @@
       self.reset();
       self.toast('已重置');
     });
+    if (this.el.newBtn) {
+      this.el.newBtn.addEventListener('click', function () {
+        self.newQuestion();
+      });
+    }
     window.addEventListener('resize', function () { self.updateThumb(); });
 
     if (this.product === 4) this.bindDrag();
@@ -525,6 +574,28 @@
       slider.classList.add('dragging');
       try { thumb.setPointerCapture(pid); } catch (err) {}
       self.applyP(pFrom(e.clientX));
+    });
+
+    // 键盘操作：← → 微调 1%，Shift 加速 5%，Home / End 直达两端，Enter 提交
+    thumb.addEventListener('keydown', function (e) {
+      if (self.state !== 'idle') return;
+      var step = e.shiftKey ? 0.05 : 0.01;
+      var delta;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') delta = step;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') delta = -step;
+      else if (e.key === 'Home') delta = -self.p;
+      else if (e.key === 'End') delta = 1 - self.p;
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); self.submit(); return; }
+      else return;
+      e.preventDefault();
+      if (!e.isTrusted) self.tel.trusted = false;
+      self.tel.keyboard = true;
+      if (self.tel.downs === 0) self.tel.firstDownT = performance.now();
+      self.tel.downs++;
+      self.tel.moves++;
+      self.tel.ups++;
+      self.tel.pSteps.push(delta);
+      self.applyP(self.p + delta);
     });
 
     window.addEventListener('pointermove', function (e) {
@@ -582,6 +653,30 @@
       grabDY = self.y - pt[1];
       stage.classList.add('dragging');
       try { stage.setPointerCapture(pid); } catch (err) {}
+    });
+
+    // 键盘操作：方向键移动图块（Shift 加速），Enter 提交
+    stage.addEventListener('keydown', function (e) {
+      if (self.state !== 'idle') return;
+      var step = e.shiftKey ? 18 : 6;
+      var dx = 0, dy = 0;
+      if (e.key === 'ArrowLeft') dx = -step;
+      else if (e.key === 'ArrowRight') dx = step;
+      else if (e.key === 'ArrowUp') dy = -step;
+      else if (e.key === 'ArrowDown') dy = step;
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); self.submit(); return; }
+      else return;
+      e.preventDefault();
+      if (!e.isTrusted) self.tel.trusted = false;
+      self.tel.keyboard = true;
+      if (self.tel.downs === 0) self.tel.firstDownT = performance.now();
+      self.tel.downs++;
+      self.tel.moves++;
+      self.tel.ups++;
+      var margin = self.target.S * 0.55;
+      self.x = Math.max(margin, Math.min(self.W - margin, self.x + dx));
+      self.y = Math.max(margin, Math.min(self.H - margin, self.y + dy));
+      self.drawPiece();
     });
 
     window.addEventListener('pointermove', function (e) {

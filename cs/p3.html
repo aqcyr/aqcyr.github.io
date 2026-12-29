@@ -5,22 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A 站演示 · 产品 3 滑动 · 旋转 · 翻转 · AQ 人机验证</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3ede1">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css">
 </head>
-<body class="demo-page">
+<body class="demo-page paper">
 <header class="demo-topbar">
   <div class="demo-topbar-inner">
     <a class="demo-site" href="/cs/"><span class="demo-site-dot">A</span>A 站 · 受保护页面演示</a>
-    <a href="/cs/" style="color:var(--muted);font-size:13px;text-decoration:none">← 返回体验列表</a>
+    <a class="demo-back" href="/cs/">← 返回体验列表</a>
   </div>
 </header>
 
 <main class="demo-main">
   <div class="demo-banner">
-    <span class="chip chip-accent">cs / p3 · 产品 3 · flip</span>
+    <span class="chip">cs / p3 · 产品 3 · flip</span>
     <h1>会员专刊：随机绘画验证的设计笔记</h1>
     <p>本页面模拟受保护的 A 站。产品 3 在移动与旋转的基础上加入路径翻转：滑动过程中图块会在若干随机阈值处水平或垂直翻转，用户需要同时对准位置、角度与朝向。</p>
+    <div class="demo-meta"><span>模拟 A 站</span><span>AQ SDK v1.0.0</span><span>产品 3 / 4</span></div>
   </div>
 
   <div class="demo-pass" id="demo-pass" hidden>
@@ -36,7 +38,7 @@
       <p>对于人类用户，这像是在滑动过程中「拼图偶尔翻个面」，只需观察缺口形状与图案朝向继续微调；对于脚本，轨迹必须精确到阈值两侧，同时还要匹配位置与角度。</p>
       <h2>四种画面风格</h2>
       <p>画面风格同样由 CK 决定：油画强调厚重笔触与光晕，水墨画以层叠远山、竹枝与印章构成，几何采用包豪斯式色块与网格，抽象则由流动色带与飞溅点组成。缺口从中挖取，并保留同样的纹理，使拼图无法仅凭纯色猜位。</p>
-      <pre class="code">// 由 CK 与产品推导目标（节选）
+      <pre class="code" data-title="derive-target.js">// 由 CK 与产品推导目标（节选）
 const target = AQCore.deriveTarget(ck, 3);
 // target.hx / target.hy  缺口中心
 // target.rot             目标旋转角度
@@ -62,7 +64,7 @@ const target = AQCore.deriveTarget(ck, 3);
   <div class="demo-fail" id="demo-fail"></div>
 </main>
 
-<script src="../sdk/aqbot.js"></script>
+<script src="/sdk/aqbot.js"></script>
 <script>
   AQ.handleReturn({
     onPass: function (payload) {
@@ -80,5 +82,6 @@ const target = AQCore.deriveTarget(ck, 3);
     AQ.verify({ product: 3, siteKey: 'cs-p3' });
   });
 </script>
+<script src="/assets/js/site.js"></script>
 </body>
 </html>

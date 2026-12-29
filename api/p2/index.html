@@ -3,25 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AQ · 人机验证 · 产品 2</title>
+<title>AQ · 人机验证 · 产品 2 滑动 · 旋转</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0b0e">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body class="challenge-page">
 <header class="challenge-top">
-  <a class="brand" href="/"><span class="brand-mark">AQ</span><span>AQ 人机验证</span></a>
-  <a class="back" href="/api/">API · 产品 2 / 4 · 滑动 · 旋转</a>
+  <a class="brand" href="/"><span class="brand-mark">AQ</span><span class="brand-name">AQ 人机验证</span></a>
+  <div class="challenge-top-right">
+    <span class="challenge-count">Product 2 / 4 · rotate</span>
+    <a class="back" href="/api/">API 入口</a>
+  </div>
 </header>
 <main class="challenge-main">
   <div class="challenge-wrap">
     <div id="aq-challenge"></div>
-    <p class="challenge-foot">推动下方滑动条，上方图块同步水平运动并旋转，使缺失部分完整。通过后坐标将载入本站并随随机码校验，随后自动返回 A 站；若触发风控将跳转至 404 拦截页。</p>
+    <p class="challenge-foot">拖动滑块，同时对准位置与旋转角度；通过后携票据返回 A 站。</p>
   </div>
 </main>
-<script src="../../assets/js/aq-core.js"></script>
-<script src="../../assets/js/art.js"></script>
-<script src="../../assets/js/captcha.js"></script>
+<script src="/assets/js/aq-core.js"></script>
+<script src="/assets/js/art.js"></script>
+<script src="/assets/js/captcha.js"></script>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);

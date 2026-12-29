@@ -5,18 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SDK 接入手册 · AQ 人机验证</title>
 <meta name="description" content="AQ 人机验证 SDK 调用手册：一行脚本接入，随机绘画拼图验证，坐标与随机码校验，机器人访问自动跳转 404。">
+<meta name="theme-color" content="#0a0b0e">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css">
 </head>
-<body>
-<nav class="nav">
+<body class="doc-page">
+<nav class="nav" id="nav">
   <div class="nav-inner">
-    <a class="brand" href="/"><span class="brand-mark">AQ</span><span>AQ 人机验证</span><span class="brand-sub">Anti-Bot</span></a>
-    <div class="nav-links">
-      <a class="nav-hide-m" href="/">产品介绍</a>
+    <a class="brand" href="/"><span class="brand-mark">AQ</span><span class="brand-name">AQ 人机验证</span><span class="brand-sub">Anti-Bot</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">菜单</button>
+    <div class="nav-links" id="nav-menu">
+      <a href="/">产品介绍</a>
       <a href="/cs/">真实体验</a>
       <a class="active" href="/sdk/">SDK 手册</a>
-      <a class="nav-hide-m" href="/beta/">Beta</a>
+      <a href="/beta/">Beta</a>
       <a class="nav-cta" href="/cs/">立即体验</a>
     </div>
   </div>
@@ -27,7 +29,7 @@
     <span class="kicker">SDK Manual · v1.0.0</span>
     <h1>AQ Bot SDK 接入手册</h1>
     <p>受保护网站（下称 A 站）只需引入一段脚本：由 A 站生成 8–16 位随机校验码（CK）并载入 Cookie，跳转至本站 API；用户完成随机绘画拼图后，本站载入图形坐标、叠加行为风控，通过随机码算法校验后携票据重定向回 A 站。</p>
-    <div class="hero-actions" style="margin-top:22px">
+    <div class="hero-actions" style="margin-top:24px">
       <a class="btn btn-primary" href="/sdk/aqbot.js" target="_blank" rel="noopener">查看 / 下载 aqbot.js</a>
       <a class="btn btn-ghost" href="/cs/">打开真实体验页</a>
     </div>
@@ -35,7 +37,7 @@
 </header>
 
 <div class="container doc-layout">
-  <aside class="toc">
+  <aside class="toc" aria-label="目录">
     <div class="toc-title">目录</div>
     <a href="#quickstart">快速开始</a>
     <a href="#flow">工作原理</a>
@@ -51,7 +53,7 @@
   <article class="doc">
     <h2 id="quickstart">快速开始</h2>
     <p>在 A 站页面引入托管在本站的 SDK，脚本会自动识别自身来源作为 API 基址（<code>https://aq.xn--yus296h.ltd</code>）。</p>
-<pre class="code"><span class="c">&lt;!-- 1. 引入 SDK --&gt;</span>
+<pre class="code" data-title="quickstart.html"><span class="c">&lt;!-- 1. 引入 SDK --&gt;</span>
 &lt;script src=<span class="s">"https://aq.xn--yus296h.ltd/sdk/aqbot.js"</span>&gt;&lt;/script&gt;
 
 <span class="c">&lt;!-- 2. 页面加载时处理验证返回的票据 --&gt;</span>
@@ -146,10 +148,11 @@
       </table>
     </div>
     <p>画面风格由 CK 确定性随机决定，共四种：<b>油画</b>、<b>水墨画</b>、<b>几何</b>、<b>抽象</b>。同一 CK 与产品在任意设备上都会得到同一幅画与同一处缺口，便于复验。</p>
+    <p>挑战页同时支持键盘操作：滑动类产品聚焦滑块后，<code>←</code> / <code>→</code> 微调、<code>Shift</code> 加速、<code>Home</code> / <code>End</code> 直达两端；产品 4 聚焦画面后用方向键移动图块；<code>Enter</code> 提交。键盘操作与鼠标拖动共用同一套坐标校验与风控。</p>
 
     <h2 id="api-endpoints">API 接口</h2>
     <p>本站所有产品共享统一入口，按产品分发到独立调用页：</p>
-<pre class="code"><span class="k">GET</span> https://aq.xn--yus296h.ltd/api/?ck=<span class="s">A1B2C3D4E5F6</span>&amp;product=<span class="n">auto</span>&amp;return=<span class="s">https%3A%2F%2Fa-site.example%2Fpage</span>&amp;site=<span class="s">my-site</span></pre>
+<pre class="code" data-title="HTTP"><span class="k">GET</span> https://aq.xn--yus296h.ltd/api/?ck=<span class="s">A1B2C3D4E5F6</span>&amp;product=<span class="n">auto</span>&amp;return=<span class="s">https%3A%2F%2Fa-site.example%2Fpage</span>&amp;site=<span class="s">my-site</span></pre>
     <div class="table-wrap">
       <table class="api">
         <thead><tr><th>参数</th><th>必填</th><th>说明</th></tr></thead>
@@ -161,8 +164,8 @@
         </tbody>
       </table>
     </div>
-    <p>产品独立调用地址（可直达，CK 可走参数或 Cookie）：</p>
-<pre class="code">/api/p1/   <span class="c">— 水平滑动</span>
+    <p>统一入口会先校验 CK 并展示请求诊断（CK、产品、返回地址、画风），解析完成后以过渡页进入对应产品；缺少合法 CK 时展示说明与示例，可一键生成随机校验码体验。产品独立调用地址（可直达，CK 可走参数或 Cookie）：</p>
+<pre class="code" data-title="Endpoints">/api/p1/   <span class="c">— 水平滑动</span>
 /api/p2/   <span class="c">— 滑动 · 旋转</span>
 /api/p3/   <span class="c">— 滑动 · 旋转 · 翻转</span>
 /api/p4/   <span class="c">— 自由拖动</span></pre>
@@ -193,20 +196,22 @@
     <p>签名算法：<code>sha256(body + "|" + ck + "|aqbot.ticket.v1").slice(0, 32)</code>。SDK 的 <code>handleReturn</code> 会用 CK 重新推导目标并校验坐标与 10 分钟有效期，无需 A 站自行实现。</p>
 
     <h2 id="risk">风控与 404</h2>
-    <p>提交验证时会对环境与交互行为打分，命中阈值（≥ 60）直接跳转至本站 <code>/404.html</code>「你已被鉴定为机器人」：</p>
+    <p>提交验证时会对环境与交互行为打分，累计达到阈值（≥ 60）直接跳转至本站 <code>/404.html</code>「你已被鉴定为机器人」：</p>
     <ul>
       <li>环境特征：<code>navigator.webdriver</code>、无头浏览器 UA（HeadlessChrome / Puppeteer / Playwright / Selenium 等）、异常屏幕尺寸、缺失语言环境。</li>
       <li>事件可信度：非用户触发的合成事件（<code>isTrusted === false</code>）。</li>
-      <li>交互节奏：未发生任何拖动、耗时过短、拖动采样点过少。</li>
+      <li>交互节奏：耗时过短、拖动采样点过少。</li>
       <li>轨迹特征：滑动一次跳变到位、匀速机械步进、快速绝对直线拖动、短时间多次失败提交。</li>
     </ul>
-    <p>未命中风控但坐标不吻合时不会跳转 404，仅提示重试并重置图块；A 站可通过 <code>AQ.handleReturn</code> 的 <code>onFail</code> 处理无效票据。</p>
+    <p>尚未拖动（或键盘微调）就直接点击「验证并继续」时，页面只会提示先完成拼图，不计入风控；拖动后未对齐也只会提示重试并重置图块，不会触发 404。A 站可通过 <code>AQ.handleReturn</code> 的 <code>onFail</code> 处理无效票据。</p>
 
     <h2 id="faq">常见问题</h2>
     <h3>Cookie 丢失导致校验失败？</h3>
     <p>请确保 A 站与跳转过程没有被隔离 Cookie；<code>aq_ck</code> 会随请求保存在 A 站，若被清理则 <code>onFail('signature')</code>，重新调用 <code>AQ.verify()</code> 即可。</p>
     <h3>可以直接调用 /api/pN/ 吗？</h3>
     <p>可以，但必须携带合法 CK（参数或 Cookie）。直接访问 <code>/api/</code> 且缺少 CK 时会展示说明页与「生成随机校验码并体验」按钮。</p>
+    <h3>验证到一半可以换一题吗？</h3>
+    <p>可以。挑战页的「换一题」会保留当前产品与返回地址，只生成一个新的 12 位 CK 并重新载入画作。</p>
     <h3>已验证通过的票据能复用吗？</h3>
     <p>不能：<code>handleReturn</code> 成功后立即清空 <code>aq_ck</code>，且票据超过 10 分钟或 CK 不匹配都会失效。</p>
   </article>
@@ -214,14 +219,24 @@
 
 <footer class="footer">
   <div class="container footer-inner">
-    <span>© AQ 人机验证 · aq.xn--yus296h.ltd</span>
-    <div class="footer-links">
+    <div class="footer-brand">
+      <a class="brand" href="/"><span class="brand-mark">AQ</span><span class="brand-name">AQ 人机验证</span></a>
+      <p>每一幅画，都是一次人机验证。</p>
+    </div>
+    <nav class="footer-links" aria-label="页脚导航">
       <a href="/">产品介绍</a>
       <a href="/cs/">真实体验</a>
       <a href="/sdk/">SDK 手册</a>
+      <a href="/api/">API</a>
       <a href="/beta/">Beta</a>
+    </nav>
+    <div class="footer-base">
+      <span>© AQ 人机验证 · aq.xn--yus296h.ltd</span>
+      <span>Pure Static · Zero Backend</span>
     </div>
   </div>
 </footer>
+
+<script src="/assets/js/site.js"></script>
 </body>
 </html>

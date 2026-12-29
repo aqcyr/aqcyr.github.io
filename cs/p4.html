@@ -5,22 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A 站演示 · 产品 4 自由拖动 · AQ 人机验证</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3ede1">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css">
 </head>
-<body class="demo-page">
+<body class="demo-page paper">
 <header class="demo-topbar">
   <div class="demo-topbar-inner">
     <a class="demo-site" href="/cs/"><span class="demo-site-dot">A</span>A 站 · 受保护页面演示</a>
-    <a href="/cs/" style="color:var(--muted);font-size:13px;text-decoration:none">← 返回体验列表</a>
+    <a class="demo-back" href="/cs/">← 返回体验列表</a>
   </div>
 </header>
 
 <main class="demo-main">
   <div class="demo-banner">
-    <span class="chip chip-accent">cs / p4 · 产品 4 · drag</span>
+    <span class="chip">cs / p4 · 产品 4 · drag</span>
     <h1>工单系统：提交一张高优先级请求</h1>
     <p>本页面模拟受保护的 A 站。产品 4 不提供滑动条，用户需要按住图块，直接拖动到画面缺口处；图块位置同样会被载入为归一化坐标并随 CK 校验。</p>
+    <div class="demo-meta"><span>模拟 A 站</span><span>AQ SDK v1.0.0</span><span>产品 4 / 4</span></div>
   </div>
 
   <div class="demo-pass" id="demo-pass" hidden>
@@ -36,7 +38,7 @@
       <p>人类拖动时会出现自然的减速、微调与轻微偏移；挑战页记录的拖动路径、采样点数量与持续时间，都会参与最终的机器人评分。</p>
       <h2>坐标与容差</h2>
       <p>产品 4 的缺口中心取自画面中部随机区域，图块初始位于右下角。提交后计算图块中心与缺口中心的像素距离，距离不超过 15px 即判定完成，并载入归一化坐标 <span class="code-inline">x / y</span> 供验证端复算。</p>
-      <pre class="code">// 产品 4 的坐标载荷
+      <pre class="code" data-title="payload.json">// 产品 4 的坐标载荷
 {
   "p": 4,
   "x": 0.4421,
@@ -65,7 +67,7 @@
   <div class="demo-fail" id="demo-fail"></div>
 </main>
 
-<script src="../sdk/aqbot.js"></script>
+<script src="/sdk/aqbot.js"></script>
 <script>
   AQ.handleReturn({
     onPass: function (payload) {
@@ -83,5 +85,6 @@
     AQ.verify({ product: 4, siteKey: 'cs-p4' });
   });
 </script>
+<script src="/assets/js/site.js"></script>
 </body>
 </html>
