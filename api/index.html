@@ -3,135 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API 调度 · AQ 人机验证</title>
+<title>AQ 调度</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#000000">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/css/site.css">
-</head>
-<body class="dispatch-page">
-<nav class="nav" id="nav">
-  <div class="nav-inner">
-    <a class="brand" href="/"><span class="brand-mark">AQ</span><span class="brand-name">AQ 人机验证</span><span class="brand-sub">Anti-Bot</span></a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">菜单</button>
-    <div class="nav-links" id="nav-menu">
-      <a href="/">产品介绍</a>
-      <a href="/cs/">真实体验</a>
-      <a href="/sdk/">SDK 手册</a>
-      <a href="/#about">关于</a>
-      <a href="/beta/">Beta</a>
-      <a class="nav-cta" href="/cs/">立即体验</a>
-    </div>
-  </div>
-</nav>
-
-<main class="dispatch-main">
-  <div class="container dispatch-grid">
-    <section class="dispatch-intro">
-      <span class="kicker">API · Dispatcher · 面向任意站点</span>
-      <h1>统一调度入口</h1>
-      <p>AQ 验证 API 适用于<strong>所有需要人机验证的网站</strong>，不限于本站。任意站点只要生成 8–16 位随机校验码 CK，携带 product 与 return 跳转至此，API 就会校验 CK、保存返回地址，由 CK 确定性推导产品与画风，再跳转到对应的验证页；本站的体验页只是其中一个调用方。</p>
-      <p class="hero-note">没有后端、没有账号、没有数据库——调用方与 AQ 之间只交换一个校验码和一张签名票据。</p>
-      <div id="dispatch-state" aria-live="polite"></div>
-    </section>
-
-    <aside class="dispatch-side">
-      <div class="panel reveal">
-        <div class="panel-head"><span>请求诊断</span><span class="chip">GET /api/</span></div>
-        <dl class="kv" id="diag"></dl>
-      </div>
-      <div class="panel reveal">
-        <div class="panel-head"><span>产品直达</span><span class="chip">/api/pN/</span></div>
-        <div class="endpoint-list">
-          <a href="/api/p1/"><code>/api/p1/</code><span>01 · 水平滑动</span></a>
-          <a href="/api/p2/"><code>/api/p2/</code><span>02 · 滑动 · 旋转</span></a>
-          <a href="/api/p3/"><code>/api/p3/</code><span>03 · 滑动 · 旋转 · 翻转</span></a>
-          <a href="/api/p4/"><code>/api/p4/</code><span>04 · 自由拖动</span></a>
-        </div>
-      </div>
-      <div class="panel reveal">
-        <div class="panel-head"><span>参数速查</span></div>
-        <dl class="kv">
-          <div><dt>ck</dt><dd>8–16 位字母数字，必填</dd></div>
-          <div><dt>product</dt><dd>auto / 1–4 / slug</dd></div>
-          <div><dt>return</dt><dd>http(s) 返回地址</dd></div>
-          <div><dt>site</dt><dd>站点标识，可选</dd></div>
-        </dl>
-      </div>
-    </aside>
-  </div>
-
-  <div class="container">
-    <section class="api-about reveal" id="api-about">
-      <span class="kicker">About · 关于</span>
-      <h2>一个面向任意网站的验证 API，而不是只为本站服务的零件。</h2>
-      <div class="api-about-grid">
-        <div class="api-fact">
-          <span class="card-num">01</span>
-          <h3>任意站点可调用</h3>
-          <p>AQ API 不绑定域名。你的网站、后台或 App 只要生成 8–16 位 CK，带上 product 与 return 跳到 <span class="code-inline">/api/</span> 就能完成一次验证；本站的 <a href="/cs/">/cs/</a> 只是接入示例。</p>
-        </div>
-        <div class="api-fact">
-          <span class="card-num">02</span>
-          <h3>三种接入方式</h3>
-          <p>引入 <a href="/sdk/">aqbot.js</a> 一行调用 <span class="code-inline">AQ.verify()</span>、自己拼装 HTTP 链接，或由后台下发 CK 后跳转；对外只返回两件事：跳转，与签好名的票据。</p>
-        </div>
-        <div class="api-fact">
-          <span class="card-num">03</span>
-          <h3>无状态 · 不存数据</h3>
-          <p>没有账号与数据库，状态都在 CK 与签名票据里；票据 10 分钟有效、一次一签，校验只是一套哈希规则，可部署到任何静态托管。</p>
-        </div>
-      </div>
-      <div class="powered-by">
-        <span>由 AQ xn--yus296h 提供动力</span>
-        <span><a href="/sdk/">阅读 SDK 手册</a> · <a href="/sdk/aqbot-sdk.md" download="aqbot-sdk.md">下载 Markdown 文档</a> · <a href="/#about">关于 AQ</a></span>
-      </div>
-    </section>
-  </div>
-</main>
-
-<footer class="footer">
-  <div class="container footer-inner">
-    <div class="footer-brand">
-      <a class="brand" href="/"><span class="brand-mark">AQ</span><span class="brand-name">AQ 人机验证</span></a>
-      <p>每一幅画，都是一次人机验证。</p>
-    </div>
-    <nav class="footer-links" aria-label="页脚导航">
-      <a href="/">产品介绍</a>
-      <a href="/cs/">真实体验</a>
-      <a href="/sdk/">SDK 手册</a>
-      <a href="/api/">API</a>
-      <a href="/#about">关于</a>
-      <a href="/beta/">Beta</a>
-    </nav>
-    <div class="footer-base">
-      <span>© AQ 人机验证 · aq.xn--yus296h.ltd</span>
-      <span>Pure Static · Zero Backend</span>
-    </div>
-  </div>
-</footer>
-
+<meta name="theme-color" content="#0a0a0d">
+<style>html{background:#0a0a0d}</style>
 <script src="/assets/js/aq-core.js"></script>
-<script src="/assets/js/site.js"></script>
 <script>
 (function () {
   'use strict';
-
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-
-  function shortenUrl(s) {
-    try {
-      var u = new URL(s);
-      var host = u.host;
-      var rest = (u.pathname === '/' ? '' : u.pathname) + u.search;
-      if (rest.length > 22) rest = rest.slice(0, 21) + '…';
-      return host + rest;
-    } catch (e) { return s; }
-  }
 
   var q = new URLSearchParams(location.search);
   var rawCk = (q.get('ck') || q.get('code') || '').trim();
@@ -140,80 +19,27 @@
   var productParam = q.get('product') || q.get('p') || 'auto';
   var site = q.get('site') || '';
 
-  // 校验返回地址：只接受 http / https
+  /* 校验返回地址：只接受 http / https */
   var returnUrl = '';
-  var retState = rawRet ? 'bad' : 'none';
   if (rawRet) {
     try {
       var u = new URL(rawRet, location.href);
       if (u.protocol === 'http:' || u.protocol === 'https:') {
         u.searchParams.delete('aq_ticket');
         returnUrl = u.toString();
-        retState = 'ok';
       }
-    } catch (e) { retState = 'bad'; }
+    } catch (e) {}
   }
 
-  var ckOk = AQCore.validateCk(ck);
-  var product = null;
-  var target = null;
-  if (ckOk) {
-    var n = AQCore.normalizeProductParam(productParam);
-    product = n === 'auto' ? AQCore.resolveProduct(ck, 'auto') : n;
-    target = AQCore.deriveTarget(ck, product);
-  }
-
-  /* 请求诊断 */
-  var diag = document.getElementById('diag');
-  function addRow(k, v, cls) {
-    var row = document.createElement('div');
-    var dt = document.createElement('dt'); dt.textContent = k;
-    var dd = document.createElement('dd'); dd.textContent = v;
-    if (cls) dd.className = cls;
-    row.appendChild(dt); row.appendChild(dd); diag.appendChild(row);
-  }
-  addRow('ck', ckOk ? (rawCk ? ck : '有效 · 来自 Cookie') : (ck ? '格式无效' : '缺失'), ckOk ? 'ok' : 'bad');
-  addRow('product', product ? ('p' + product + ' · ' + AQCore.PRODUCTS[product - 1].short) : '—');
-  addRow('return', retState === 'ok' ? shortenUrl(returnUrl) : (retState === 'bad' ? '协议被拒绝' : '—'), retState === 'ok' ? 'ok' : (retState === 'bad' ? 'bad' : ''));
-  addRow('site', site || '—');
-  addRow('style', target ? target.styleName : '—');
-
-  var stateEl = document.getElementById('dispatch-state');
-
-  if (!ckOk) {
-    /* 缺少或无效 CK：展示说明与示例 */
-    stateEl.innerHTML =
-      '<div class="notice-card">' +
-        '<div class="notice-head">' +
-          '<div class="notice-icon">CK</div>' +
-          '<div>' +
-            '<span class="kicker">Invalid Request</span>' +
-            '<h2>缺少或无效的校验码</h2>' +
-          '</div>' +
-        '</div>' +
-        '<p>AQ 的 API 面向任意网站调用：调用方先用 SDK 或后台生成 8–16 位字母数字校验码（CK），再携带 product 与 return 跳转到本接口。当前请求未携带合法 CK，因此无法生成验证挑战。</p>' +
-        '<pre class="code" data-title="GET"><span class="k">GET</span> /api/?ck=<span class="s">A1B2C3D4E5F6</span>&amp;product=<span class="n">auto</span>&amp;return=<span class="s">…</span></pre>' +
-        '<div class="notice-actions">' +
-          '<button type="button" class="btn btn-primary" id="gen-btn">生成随机校验码并体验</button>' +
-          '<a class="btn btn-ghost" href="/sdk/">查看接入文档</a>' +
-          '<a class="btn btn-ghost" href="#api-about">了解 API 定位</a>' +
-        '</div>' +
-      '</div>';
-
-    document.getElementById('gen-btn').addEventListener('click', function () {
-      var newCk = AQCore.genCk(12);
-      AQCore.setCookie('aq_ck', newCk, 1800);
-      var p = new URLSearchParams();
-      p.set('ck', newCk);
-      p.set('product', 'auto');
-      if (returnUrl) p.set('return', returnUrl);
-      if (site) p.set('site', site);
-      location.href = '/api/?' + p.toString();
-    });
+  /* 静默解析：无界面、无渲染，解析完直接跳转 */
+  if (!AQCore.validateCk(ck)) {
+    location.replace('/sdk/');
     return;
   }
 
-  /* CK 有效：写入 Cookie 后立即跳转到对应产品（不再展示中间过渡页） */
+  var p = AQCore.normalizeProductParam(productParam);
+  var product = p === 'auto' ? AQCore.resolveProduct(ck, 'auto') : p;
+
   AQCore.setCookie('aq_ck', ck, 1800);
   AQCore.setCookie('aq_product', String(product), 1800);
   if (returnUrl) AQCore.setCookie('aq_return', returnUrl, 1800);
@@ -228,5 +54,6 @@
   location.replace('p' + product + '/?' + next.toString());
 })();
 </script>
-</body>
+</head>
+<body><noscript>AQ 调度需要启用 JavaScript。</noscript></body>
 </html>

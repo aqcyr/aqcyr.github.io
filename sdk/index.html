@@ -243,7 +243,7 @@ console.log(res.ck, res.url);   <span class="c">// res = { url, ck }</span>
         </table>
       </div>
       <p><b>通用调用：</b>该接口面向任意网站，不限于本站——调用方无需在本站注册或备案，只要自行生成合法 CK 即可；<code>/cs/</code> 只是接入示例。</p>
-      <p><b>行为说明：</b>缺少或无效 CK 时展示说明页（含请求诊断与示例）并提供「生成随机校验码并体验」按钮；有效 CK 时写入 Cookie 后立即跳转到对应产品的 <code>/api/pN/</code>（无中间过渡页）。</p>
+      <p><b>行为说明：</b><code>/api/</code> 为无界面的静默调度：解析完直接跳转。有效 CK 时写入 Cookie 后立即跳转到对应产品的 <code>/api/pN/</code>；缺少或无效 CK 时静默跳转到 <code>/sdk/</code> 接入文档。</p>
       <p><b>产品调用页</b>（可直达，CK 可走参数或 Cookie）：</p>
 <pre class="code" data-title="Endpoints">/api/p1/   <span class="c">— 水平滑动</span>
 /api/p2/   <span class="c">— 滑动 · 旋转</span>
