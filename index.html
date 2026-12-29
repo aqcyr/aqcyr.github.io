@@ -21,6 +21,7 @@
       <a href="#products">产品</a>
       <a href="#styles">画风</a>
       <a href="#process">流程</a>
+      <a href="#about">关于</a>
       <a href="/sdk/">SDK 手册</a>
       <a href="/beta/">Beta</a>
       <a class="nav-cta" href="/cs/">立即体验</a>
@@ -41,7 +42,7 @@
       <span class="accent">人机验证。</span>
     </h1>
     <div class="hero-foot">
-      <p class="hero-lede">AQ 是一个可随时调用的防范机器人服务。受保护网站只需载入一段 8–16 位随机校验码并跳转至本站 API，访客便会在油画、水墨画、几何或抽象画面中完成一块拼图；坐标与随机码双重校验，机器人则被送往 404。</p>
+      <p class="hero-lede">AQ 是一个可随时调用的防范机器人服务，适用于任意网站：受保护网站只需引入一段 SDK，生成 8–16 位随机校验码并携带返回地址跳转至 AQ API，访客便会在油画、水墨画、几何或抽象画面中完成一块拼图；坐标与随机码双重校验，机器人则被送往 404。</p>
       <div class="hero-actions">
         <a class="btn btn-primary btn-lg" href="/cs/">立即体验 <i>↗</i></a>
         <a class="btn btn-ghost btn-lg" href="/sdk/">阅读 SDK 手册</a>
@@ -88,10 +89,10 @@
         <p class="about-lead">以绘画与随机码的力量，带来无法被脚本复刻的数字验证体验。</p>
         <p class="about-text">AQ 由随机校验码 CK 驱动：CK 既是画面种子，也是坐标密钥。同一 CK 与产品在任何设备上都会重现同一幅画与同一处缺口；换一个 CK，画风、缺口、旋转与翻转全部随之改变。验证端只需 CK 即可复算目标，无需数据库与后端。</p>
         <div class="hero-stats">
-          <div class="hero-stat"><b>4</b><span>拼图产品形态</span></div>
-          <div class="hero-stat"><b>4</b><span>随机绘画风格</span></div>
-          <div class="hero-stat"><b>8–16</b><span>位随机校验码 CK</span></div>
-          <div class="hero-stat"><b>0</b><span>后端依赖 · 纯静态</span></div>
+          <div class="hero-stat reveal"><b>4</b><span>拼图产品形态</span></div>
+          <div class="hero-stat reveal"><b>4</b><span>随机绘画风格</span></div>
+          <div class="hero-stat reveal"><b>8–16</b><span>位随机校验码 CK</span></div>
+          <div class="hero-stat reveal"><b>0</b><span>后端依赖 · 纯静态</span></div>
         </div>
       </div>
     </div>
@@ -213,20 +214,20 @@
       </div>
       <p class="sec-desc">从 A 站生成 CK 到携带票据返回，全程通过本站 API 与 SDK 协作完成。</p>
     </div>
-    <div class="flow reveal">
-      <div class="flow-item">
+    <div class="flow">
+      <div class="flow-item reveal">
         <h3>A 站载入 CK 并跳转</h3>
         <p>SDK 生成 8–16 位随机验证码 CK 写入 Cookie，携带产品与返回地址跳转至 <code>/api/</code>。</p>
       </div>
-      <div class="flow-item">
+      <div class="flow-item reveal">
         <h3>本站解析并作画</h3>
         <p>解析 CK，随机决定产品（1–4）与画风（油画 / 水墨 / 几何 / 抽象），绘制画面并挖出缺口。</p>
       </div>
-      <div class="flow-item">
+      <div class="flow-item reveal">
         <h3>完成随机拼图</h3>
         <p>用户推动滑动条或拖动图块，使图块与缺口在位置、角度、翻转上完全吻合。</p>
       </div>
-      <div class="flow-item">
+      <div class="flow-item reveal">
         <h3>坐标校验与返回</h3>
         <p>本站载入图形坐标并随 CK 复算比对，风控评分命中即跳 404；通过后签发票据重定向回 A 站。</p>
       </div>
@@ -244,7 +245,7 @@
           <span class="sec-zh">三步接入受保护网站</span>
         </div>
       </div>
-      <p class="sec-desc">没有构建步骤、没有后端依赖：引入脚本、发起验证、处理返回票据。</p>
+      <p class="sec-desc">没有构建步骤、没有后端依赖，任何网站都可以接入：引入脚本、发起验证、处理返回票据。本站的体验页只是其中一个调用方示例。</p>
     </div>
     <div class="integration-grid reveal">
       <div>
@@ -269,7 +270,7 @@
       <div class="card api-card">
         <div class="card-top"><span class="card-num">API</span><span class="chip chip-gold">aq.xn--yus296h.ltd</span></div>
         <h3>统一入口，产品自动分发</h3>
-        <p><span class="code-inline">/api/?ck=…&amp;product=auto&amp;return=…</span> 会校验 CK、保存返回地址 Cookie，并按产品跳转到 <span class="code-inline">/api/p1/</span> ~ <span class="code-inline">/api/p4/</span>。四种产品也可以直接调用，完整参数、票据字段与风控规则见 <a href="/sdk/">SDK 手册</a>，或下载 <a href="/sdk/aqbot-sdk.md" download="aqbot-sdk.md">纯文本 Markdown 文档</a>。</p>
+        <p><span class="code-inline">/api/?ck=…&amp;product=auto&amp;return=…</span> 面向任意站点开放：校验 CK、保存返回地址 Cookie，并按产品跳转到 <span class="code-inline">/api/p1/</span> ~ <span class="code-inline">/api/p4/</span>。四种产品也可以直接调用，完整参数、票据字段与风控规则见 <a href="/sdk/">SDK 手册</a>，或下载 <a href="/sdk/aqbot-sdk.md" download="aqbot-sdk.md">纯文本 Markdown 文档</a>。</p>
         <a class="card-link" href="/sdk/">查看接入手册</a>
       </div>
     </div>
@@ -304,6 +305,7 @@
       <a href="/cs/">真实体验</a>
       <a href="/sdk/">SDK 手册</a>
       <a href="/api/">API</a>
+      <a href="/#about">关于</a>
       <a href="/beta/">Beta</a>
     </nav>
     <div class="footer-base">

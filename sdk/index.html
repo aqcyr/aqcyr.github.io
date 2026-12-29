@@ -18,6 +18,7 @@
       <a href="/">产品介绍</a>
       <a href="/cs/">真实体验</a>
       <a class="active" href="/sdk/">SDK 手册</a>
+      <a href="/#about">关于</a>
       <a href="/beta/">Beta</a>
       <a class="nav-cta" href="/cs/">立即体验</a>
     </div>
@@ -28,7 +29,7 @@
   <div class="container">
     <span class="kicker">SDK Manual · v1.0.0 · 2026-12-29</span>
     <h1>AQ Bot SDK 接入手册</h1>
-    <p>受保护网站（下称 A 站）只需引入一段脚本：由 A 站生成 8–16 位随机校验码（CK）并载入 Cookie，跳转至本站 API；用户完成随机绘画拼图后，本站载入图形坐标、叠加行为风控，通过随机码算法校验后携票据重定向回 A 站。本手册提供在线版与可下载的纯文本 Markdown 版。</p>
+    <p>任何需要人机验证的网站（下称 A 站，<strong>不限于本站</strong>）只需引入一段脚本：由 A 站生成 8–16 位随机校验码（CK）并载入 Cookie，跳转至 AQ API；用户完成随机绘画拼图后，AQ 载入图形坐标、叠加行为风控，通过随机码算法校验后携票据重定向回 A 站。本手册提供在线版与可下载的纯文本 Markdown 版。</p>
     <div class="hero-actions">
       <a class="btn btn-primary btn-lg" href="/sdk/aqbot-sdk.md" download="aqbot-sdk.md">下载 SDK 文档 (.md) <i>↓</i></a>
       <a class="btn btn-ghost btn-lg" href="/sdk/aqbot.js" target="_blank" rel="noopener">查看 aqbot.js</a>
@@ -234,6 +235,7 @@ console.log(res.ck, res.url);   <span class="c">// res = { url, ck }</span>
           </tbody>
         </table>
       </div>
+      <p><b>通用调用：</b>该接口面向任意网站，不限于本站——调用方无需在本站注册或备案，只要自行生成合法 CK 即可；<code>/cs/</code> 只是接入示例。</p>
       <p><b>行为说明：</b>缺少或无效 CK 时展示说明页（含请求诊断与示例）并提供「生成随机校验码并体验」按钮；有效 CK 时先写入 Cookie、展示请求诊断与「正在准备你的画作…」过渡动画，约 480ms 后自动跳转到对应产品的 <code>/api/pN/</code>。</p>
       <p><b>产品调用页</b>（可直达，CK 可走参数或 Cookie）：</p>
 <pre class="code" data-title="Endpoints">/api/p1/   <span class="c">— 水平滑动</span>
@@ -333,6 +335,7 @@ console.log(res.ck, res.url);   <span class="c">// res = { url, ck }</span>
       <a href="/cs/">真实体验</a>
       <a href="/sdk/">SDK 手册</a>
       <a href="/api/">API</a>
+      <a href="/#about">关于</a>
       <a href="/beta/">Beta</a>
     </nav>
     <div class="footer-base">

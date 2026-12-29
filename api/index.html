@@ -18,6 +18,7 @@
       <a href="/">产品介绍</a>
       <a href="/cs/">真实体验</a>
       <a href="/sdk/">SDK 手册</a>
+      <a href="/#about">关于</a>
       <a href="/beta/">Beta</a>
       <a class="nav-cta" href="/cs/">立即体验</a>
     </div>
@@ -27,18 +28,19 @@
 <main class="dispatch-main">
   <div class="container dispatch-grid">
     <section class="dispatch-intro">
-      <span class="kicker">API · Dispatcher</span>
+      <span class="kicker">API · Dispatcher · 面向任意站点</span>
       <h1>统一调度入口</h1>
-      <p>受保护网站携带 8–16 位随机校验码 CK 跳转至此，API 校验 CK、保存返回地址，再由 CK 确定性推导产品与画风，跳转到对应的验证页。</p>
+      <p>AQ 验证 API 适用于<strong>所有需要人机验证的网站</strong>，不限于本站。任意站点只要生成 8–16 位随机校验码 CK，携带 product 与 return 跳转至此，API 就会校验 CK、保存返回地址，由 CK 确定性推导产品与画风，再跳转到对应的验证页；本站的体验页只是其中一个调用方。</p>
+      <p class="hero-note">没有后端、没有账号、没有数据库——调用方与 AQ 之间只交换一个校验码和一张签名票据。</p>
       <div id="dispatch-state" aria-live="polite"></div>
     </section>
 
     <aside class="dispatch-side">
-      <div class="panel">
+      <div class="panel reveal">
         <div class="panel-head"><span>请求诊断</span><span class="chip">GET /api/</span></div>
         <dl class="kv" id="diag"></dl>
       </div>
-      <div class="panel">
+      <div class="panel reveal">
         <div class="panel-head"><span>产品直达</span><span class="chip">/api/pN/</span></div>
         <div class="endpoint-list">
           <a href="/api/p1/"><code>/api/p1/</code><span>01 · 水平滑动</span></a>
@@ -47,7 +49,7 @@
           <a href="/api/p4/"><code>/api/p4/</code><span>04 · 自由拖动</span></a>
         </div>
       </div>
-      <div class="panel">
+      <div class="panel reveal">
         <div class="panel-head"><span>参数速查</span></div>
         <dl class="kv">
           <div><dt>ck</dt><dd>8–16 位字母数字，必填</dd></div>
@@ -57,6 +59,34 @@
         </dl>
       </div>
     </aside>
+  </div>
+
+  <div class="container">
+    <section class="api-about reveal" id="api-about">
+      <span class="kicker">About · 关于</span>
+      <h2>一个面向任意网站的验证 API，而不是只为本站服务的零件。</h2>
+      <div class="api-about-grid">
+        <div class="api-fact">
+          <span class="card-num">01</span>
+          <h3>任意站点可调用</h3>
+          <p>AQ API 不绑定域名。你的网站、后台或 App 只要生成 8–16 位 CK，带上 product 与 return 跳到 <span class="code-inline">/api/</span> 就能完成一次验证；本站的 <a href="/cs/">/cs/</a> 只是接入示例。</p>
+        </div>
+        <div class="api-fact">
+          <span class="card-num">02</span>
+          <h3>三种接入方式</h3>
+          <p>引入 <a href="/sdk/">aqbot.js</a> 一行调用 <span class="code-inline">AQ.verify()</span>、自己拼装 HTTP 链接，或由后台下发 CK 后跳转；对外只返回两件事：跳转，与签好名的票据。</p>
+        </div>
+        <div class="api-fact">
+          <span class="card-num">03</span>
+          <h3>无状态 · 不存数据</h3>
+          <p>没有账号与数据库，状态都在 CK 与签名票据里；票据 10 分钟有效、一次一签，校验只是一套哈希规则，可部署到任何静态托管。</p>
+        </div>
+      </div>
+      <div class="powered-by">
+        <span>由 AQ xn--yus296h 提供动力</span>
+        <span><a href="/sdk/">阅读 SDK 手册</a> · <a href="/sdk/aqbot-sdk.md" download="aqbot-sdk.md">下载 Markdown 文档</a> · <a href="/#about">关于 AQ</a></span>
+      </div>
+    </section>
   </div>
 </main>
 
@@ -71,6 +101,7 @@
       <a href="/cs/">真实体验</a>
       <a href="/sdk/">SDK 手册</a>
       <a href="/api/">API</a>
+      <a href="/#about">关于</a>
       <a href="/beta/">Beta</a>
     </nav>
     <div class="footer-base">
@@ -160,12 +191,12 @@
             '<h2>缺少或无效的校验码</h2>' +
           '</div>' +
         '</div>' +
-        '<p>AQ 的 API 需要由 A 站的 SDK 载入一段 8–16 位字母数字校验码（CK）后跳转访问。当前请求未携带合法 CK，因此无法生成验证挑战。</p>' +
+        '<p>AQ 的 API 面向任意网站调用：调用方先用 SDK 或后台生成 8–16 位字母数字校验码（CK），再携带 product 与 return 跳转到本接口。当前请求未携带合法 CK，因此无法生成验证挑战。</p>' +
         '<pre class="code" data-title="GET"><span class="k">GET</span> /api/?ck=<span class="s">A1B2C3D4E5F6</span>&amp;product=<span class="n">auto</span>&amp;return=<span class="s">…</span></pre>' +
         '<div class="notice-actions">' +
           '<button type="button" class="btn btn-primary" id="gen-btn">生成随机校验码并体验</button>' +
           '<a class="btn btn-ghost" href="/sdk/">查看接入文档</a>' +
-          '<a class="btn btn-ghost" href="/">返回首页</a>' +
+          '<a class="btn btn-ghost" href="#api-about">了解 API 定位</a>' +
         '</div>' +
       '</div>';
 

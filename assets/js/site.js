@@ -178,6 +178,16 @@
 
     /* 滚动入场 */
     var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    // 同组渐显元素自动错峰（卡片 / 流程 / 数据 / 面板）
+    reveals.forEach(function (el) {
+      var parent = el.parentNode;
+      if (!parent || !parent.children) return;
+      var sibs = Array.prototype.filter.call(parent.children, function (c) {
+        return c.classList && c.classList.contains('reveal');
+      });
+      var idx = sibs.indexOf(el);
+      if (idx > 0) el.style.transitionDelay = (Math.min(idx, 6) * 80) + 'ms';
+    });
     if (reveals.length) {
       if ('IntersectionObserver' in window) {
         var io = new IntersectionObserver(function (entries) {

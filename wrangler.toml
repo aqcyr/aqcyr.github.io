@@ -1,0 +1,13 @@
+name = "aq-site"
+compatibility_date = "2026-12-29"
+workers_dev = true
+preview_urls = false
+
+routes = [
+  { pattern = "aq.xn--yus296h.ltd", custom_domain = true }
+]
+
+[assets]
+directory = "."
+not_found_handling = "404-page"
+html_handling = "auto-trailing-slash"
