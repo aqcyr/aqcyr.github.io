@@ -125,7 +125,8 @@ AQ.handleReturn({
 
 - 触发：每次页面访问（顶级导航）以 `Math.random() < 0.33` 调用 `AQ.verify({ product: 'auto', siteKey: location.hostname })`。
 - 触发交互：命中 33% 后不会立即跳转，而是模糊页面背景并弹出窗口「此内容受 AQ 人机验证保护」，用户点击「我是人类，继续访问」后才跳转到 AQ 验证；跳转产品由受保护页随机抽取（1–4）后传给 `AQ.verify({ product })`。
-- 豁免：携带 `aq_ticket` 返回后由 `AQ.handleReturn()` 验票，通过即写入 `aq_gate` Cookie（`Domain=xn--yus296h.ltd`、`Path=/`、`Max-Age=5400`、`SameSite=Lax; Secure`），有效期内 `*.xn--yus296h.ltd` 下接入该守卫的项目都不再触发；到期后恢复 33% 概率。
+- 不可刷新跳过：弹窗出现时即写入 `aq_gate_pending` Cookie（`Domain=xn--yus296h.ltd`、`Max-Age=1800`），在完成验证或票据校验前，刷新 / 重新打开这些项目会继续强制弹窗，不再重新随机。
+- 豁免：携带 `aq_ticket` 返回后由 `AQ.handleReturn()` 验票，通过即写入 `aq_gate` Cookie（`Domain=xn--yus296h.ltd`、`Path=/`、`Max-Age=5400`、`SameSite=Lax; Secure`）并清除待验证标记，有效期内 `*.xn--yus296h.ltd` 下接入该守卫的项目都不再触发；到期后恢复 33% 概率。
 - 范围：只对引入该脚本的项目页面生效，不改变 AQ API（`/api/`）本身的行为；Cookie 值内含过期时间与校验标签，过期或伪造即视为无效。
 
 ## 4. 工作原理

@@ -9,8 +9,10 @@
  *   1. 每次页面访问有 33% 概率被选中：此时不立即跳转，而是模糊页面背景并弹出
  *      「此内容受 AQ 人机验证保护」窗口，用户点击按钮后才跳转到 AQ 验证；
  *   2. 跳转产品由受保护页随机决定（产品 1–4），传给 AQ.verify()；
- *   3. 验证通过、携 aq_ticket 返回后，写入 aq_gate Cookie（Domain=xn--yus296h.ltd，1.5 小时 = 5400 秒）；
- *   4. Cookie 有效期内再次访问这些项目不再触发验证，到期后恢复 33% 概率。
+ *   3. 一旦触发（或已处于待验证状态），写入 aq_gate_pending Cookie：在完成验证前，
+ *      刷新 / 重新打开这些项目页面都会强制继续弹出该窗口，不会因重新随机而跳过；
+ *   4. 验证通过、携 aq_ticket 返回后，写入 aq_gate Cookie（Domain=xn--yus296h.ltd，1.5 小时 = 5400 秒）并清除待验证标记；
+ *   5. aq_gate Cookie 有效期内再次访问这些项目不再触发验证，到期后恢复 33% 概率。
  */
 (function (w, d) {
   'use strict';
@@ -18,8 +20,10 @@
   w.__AQ_GATE_LOADED__ = true;
 
   var COOKIE = 'aq_gate';
+  var PENDING_COOKIE = 'aq_gate_pending';
   var COOKIE_DOMAIN = 'xn--yus296h.ltd';
   var TTL_SEC = 5400;        // 1.5 小时
+  var PENDING_TTL_SEC = 1800; // 待验证状态最长保留 30 分钟（刷新不清除）
   var TRIGGER_RATE = 0.33;   // 每次访问 33% 触发
 
   function readCookie(name) {
@@ -65,6 +69,33 @@
     return p[1] === tag(exp);
   }
 
+  function ptag(exp) {
+    var s = 'aqpending|' + exp + '|aqbot.guard.v1';
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(36);
+  }
+
+  function setPending() {
+    var exp = Math.floor(Date.now() / 1000) + PENDING_TTL_SEC;
+    writeCookie(PENDING_COOKIE, exp + '.' + ptag(exp), PENDING_TTL_SEC);
+  }
+
+  function clearPending() {
+    if (!readCookie(PENDING_COOKIE)) return;
+    writeCookie(PENDING_COOKIE, '', 0);
+  }
+
+  function hasPending() {
+    var v = readCookie(PENDING_COOKIE);
+    if (!v) return false;
+    var p = v.split('.');
+    if (p.length !== 2) return false;
+    var exp = parseInt(p[0], 10);
+    if (!exp || exp <= Math.floor(Date.now() / 1000)) return false;
+    return p[1] === ptag(exp);
+  }
+
   // 0) 携票据从 AQ 返回：验票并写入门票 Cookie（1.5h 豁免）
   var hasTicket = false;
   try { hasTicket = new URLSearchParams(location.search).has('aq_ticket'); } catch (e) {}
@@ -72,21 +103,24 @@
     if (w.AQ && typeof w.AQ.handleReturn === 'function') {
       try {
         w.AQ.handleReturn({
-          onPass: function () { setPass(); },
-          onFail: function () { /* 票据无效：本次放行，不立刻重跳避免循环 */ }
+          onPass: function () { setPass(); clearPending(); },
+          onFail: function () { /* 票据无效：清除待验证标记，本次放行，不立刻重跳避免循环 */ clearPending(); }
         });
       } catch (e) {}
     }
     return;
   }
 
-  // 1) 已处于 1.5h 豁免期
-  if (hasPass()) return;
+  // 1) 已处于 1.5h 豁免期（同时清理残留的待验证标记）
+  if (hasPass()) { clearPending(); return; }
 
-  // 2) 本次访问按 33% 概率触发验证
-  if (Math.random() >= TRIGGER_RATE) return;
+  // 2) 待验证状态优先：触发过但尚未通过验证时，刷新 / 重开也强制继续弹窗
+  //    否则本次访问按 33% 概率触发验证
+  var pending = hasPending();
+  if (!pending && Math.random() >= TRIGGER_RATE) return;
   if (!w.AQ || typeof w.AQ.verify !== 'function') return;
 
+  setPending();
   showGate();
 
   // 3) 在页面内弹出受保护提示层：模糊背景 + 弹窗，用户点击后才跳转验证
