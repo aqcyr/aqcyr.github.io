@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>真实体验 · AQ 人机验证</title>
+<meta name="description" content="AQ 人机验证真实体验页：四种随机绘画拼图产品，模拟受保护 A 站通过 SDK 跳转验证并返回的完整流程。">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/"><span class="brand-mark">AQ</span><span>AQ 人机验证</span><span class="brand-sub">Anti-Bot</span></a>
+    <div class="nav-links">
+      <a class="nav-hide-m" href="/">产品介绍</a>
+      <a class="active" href="/cs/">真实体验</a>
+      <a href="/sdk/">SDK 手册</a>
+      <a class="nav-hide-m" href="/beta/">Beta</a>
+      <a class="nav-cta" href="/cs/p1.html">开始体验</a>
+    </div>
+  </div>
+</nav>
+
+<header class="cs-hero">
+  <div class="container">
+    <span class="kicker">Real Experience</span>
+    <h1>真实体验页</h1>
+    <p>下面四个页面模拟受保护的 A 站：它们只引入了 <span class="code-inline">/sdk/aqbot.js</span>。点击「我是人类，继续访问」后，SDK 会生成 8–16 位校验码 CK 并跳转到 AQ API；验证通过后携带票据回到原页面并解锁内容，并展示本次载入的图形坐标。</p>
+  </div>
+</header>
+
+<main class="section" style="padding-top:24px">
+  <div class="container">
+    <div class="grid-4">
+      <article class="card">
+        <canvas data-preview="auto" data-ck="CSP1DEMO2026" data-product="1" data-p="0.2"></canvas>
+        <div class="card-top"><span class="card-num">PRODUCT 01</span><span class="chip">slide</span></div>
+        <h3>水平滑动</h3>
+        <p>推动下方滑动条，上方图块同步水平运动，使缺失部分完整。</p>
+        <a class="card-link" href="/cs/p1.html">进入体验</a>
+      </article>
+      <article class="card">
+        <canvas data-preview="auto" data-ck="CSP2DEMO2026" data-product="2" data-p="0.24"></canvas>
+        <div class="card-top"><span class="card-num">PRODUCT 02</span><span class="chip">rotate</span></div>
+        <h3>滑动 · 旋转</h3>
+        <p>图块在水平移动的同时旋转，需同时对准位置与角度。</p>
+        <a class="card-link" href="/cs/p2.html">进入体验</a>
+      </article>
+      <article class="card">
+        <canvas data-preview="auto" data-ck="CSP3DEMO2026" data-product="3" data-p="0.3"></canvas>
+        <div class="card-top"><span class="card-num">PRODUCT 03</span><span class="chip">flip</span></div>
+        <h3>滑动 · 旋转 · 翻转</h3>
+        <p>图块在移动、旋转的同时于路径上不定期翻转，需把握位置、角度与朝向。</p>
+        <a class="card-link" href="/cs/p3.html">进入体验</a>
+      </article>
+      <article class="card">
+        <canvas data-preview="auto" data-ck="CSP4DEMO2026" data-product="4"></canvas>
+        <div class="card-top"><span class="card-num">PRODUCT 04</span><span class="chip">drag</span></div>
+        <h3>自由拖动</h3>
+        <p>直接拖动图块，使其落入画面缺口。</p>
+        <a class="card-link" href="/cs/p4.html">进入体验</a>
+      </article>
+    </div>
+
+    <div class="grid-2" style="margin-top:22px">
+      <div class="card" style="padding:24px">
+        <div class="card-top"><span class="card-num">FLOW</span><span class="chip chip-accent">SDK 完整链路</span></div>
+        <h3>一次验证发生了什么</h3>
+        <p>A 站调用 <span class="code-inline">AQ.verify()</span> → 生成 CK 并写入 Cookie → 跳转 <span class="code-inline">/api/</span> → 按 CK 随机选产品与画风 → 绘制油画 / 水墨画 / 几何 / 抽象画面并挖出缺口 → 完成拼图 → 载入图块坐标并与 CK 推导目标比对 → 通过个性化票据返回 A 站 → A 站 <span class="code-inline">AQ.handleReturn()</span> 复验并解锁内容。</p>
+      </div>
+      <div class="card" style="padding:24px">
+        <div class="card-top"><span class="card-num">RISK</span><span class="chip">404 拦截</span></div>
+        <h3>机器人会被送去哪里</h3>
+        <p>验证提交时会综合环境特征（webdriver、无头 UA 等）、事件可信度与交互轨迹打分。命中风控阈值后不会返回 A 站，而是直接跳转到本站的 <a href="/404.html">404 拦截页</a>「你已被鉴定为机器人」。正常人类操作失误只会提示重试，不会被误伤。</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>© AQ 人机验证 · aq.xn--yus296h.ltd</span>
+    <div class="footer-links">
+      <a href="/">产品介绍</a>
+      <a href="/cs/">真实体验</a>
+      <a href="/sdk/">SDK 手册</a>
+      <a href="/beta/">Beta</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/aq-core.js"></script>
+<script src="../assets/js/art.js"></script>
+<script src="../assets/js/previews.js"></script>
+</body>
+</html>

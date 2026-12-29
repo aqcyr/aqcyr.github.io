@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDK 接入手册 · AQ 人机验证</title>
+<meta name="description" content="AQ 人机验证 SDK 调用手册：一行脚本接入，随机绘画拼图验证，坐标与随机码校验，机器人访问自动跳转 404。">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/"><span class="brand-mark">AQ</span><span>AQ 人机验证</span><span class="brand-sub">Anti-Bot</span></a>
+    <div class="nav-links">
+      <a class="nav-hide-m" href="/">产品介绍</a>
+      <a href="/cs/">真实体验</a>
+      <a class="active" href="/sdk/">SDK 手册</a>
+      <a class="nav-hide-m" href="/beta/">Beta</a>
+      <a class="nav-cta" href="/cs/">立即体验</a>
+    </div>
+  </div>
+</nav>
+
+<header class="doc-hero">
+  <div class="container">
+    <span class="kicker">SDK Manual · v1.0.0</span>
+    <h1>AQ Bot SDK 接入手册</h1>
+    <p>受保护网站（下称 A 站）只需引入一段脚本：由 A 站生成 8–16 位随机校验码（CK）并载入 Cookie，跳转至本站 API；用户完成随机绘画拼图后，本站载入图形坐标、叠加行为风控，通过随机码算法校验后携票据重定向回 A 站。</p>
+    <div class="hero-actions" style="margin-top:22px">
+      <a class="btn btn-primary" href="/sdk/aqbot.js" target="_blank" rel="noopener">查看 / 下载 aqbot.js</a>
+      <a class="btn btn-ghost" href="/cs/">打开真实体验页</a>
+    </div>
+  </div>
+</header>
+
+<div class="container doc-layout">
+  <aside class="toc">
+    <div class="toc-title">目录</div>
+    <a href="#quickstart">快速开始</a>
+    <a href="#flow">工作原理</a>
+    <a href="#ck">校验码 CK</a>
+    <a href="#api-sdk">SDK API</a>
+    <a href="#products">四个产品</a>
+    <a href="#api-endpoints">API 接口</a>
+    <a href="#verify">坐标与票据</a>
+    <a href="#risk">风控与 404</a>
+    <a href="#faq">常见问题</a>
+  </aside>
+
+  <article class="doc">
+    <h2 id="quickstart">快速开始</h2>
+    <p>在 A 站页面引入托管在本站的 SDK，脚本会自动识别自身来源作为 API 基址（<code>https://aq.xn--yus296h.ltd</code>）。</p>
+<pre class="code"><span class="c">&lt;!-- 1. 引入 SDK --&gt;</span>
+&lt;script src=<span class="s">"https://aq.xn--yus296h.ltd/sdk/aqbot.js"</span>&gt;&lt;/script&gt;
+
+<span class="c">&lt;!-- 2. 页面加载时处理验证返回的票据 --&gt;</span>
+&lt;script&gt;
+  AQ.handleReturn({
+    onPass: function (payload, info) {
+      <span class="c">// 票据签名、CK、坐标全部校验通过</span>
+      console.log(<span class="s">'人机验证通过'</span>, payload, info.coords);
+      document.getElementById(<span class="s">'content'</span>).hidden = false;
+    },
+    onFail: function (reason) {
+      console.log(<span class="s">'验证失败'</span>, reason);
+    }
+  });
+&lt;/script&gt;
+
+<span class="c">&lt;!-- 3. 需要验证时调用 verify，页面将跳转至 AQ 验证中心 --&gt;</span>
+&lt;button onclick=<span class="s">"AQ.verify({ product: 'auto', siteKey: 'my-site' })"</span>&gt;
+  我是人类，继续访问
+&lt;/button&gt;</pre>
+    <div class="callout"><b>提示：</b><code>product: 'auto'</code> 表示由 CK 随机抽取一种产品；也可以指定 <code>1</code> / <code>2</code> / <code>3</code> / <code>4</code>（或 <code>slide</code> / <code>rotate</code> / <code>flip</code> / <code>drag</code>）来固定产品形态。</div>
+
+    <h2 id="flow">工作原理</h2>
+    <ol>
+      <li><b>A 站生成 CK 并跳转。</b>SDK 生成 8–16 位随机校验码，写入 A 站与本站的 Cookie（<code>aq_ck</code>、<code>aq_return</code>），随后跳转至本站 API 并指定产品。</li>
+      <li><b>本站解析 CK 并绘制画面。</b>API 读取 CK，根据随机码确定画面风格（油画 / 水墨画 / 几何 / 抽象）、缺口位置、角度与翻转状态，并载入跳转前保存的返回站点 URL。</li>
+      <li><b>用户完成挑战。</b>产品 1–3 使用下方滑动条同步驱动图块水平移动（及旋转、翻转）；产品 4 直接拖动图块。画面缺口与图块均来自同一幅画。</li>
+      <li><b>坐标载入与校验。</b>提交时本站记录图块坐标（<code>x / y / p / rot / flip</code>），由 CK 推导出的目标坐标与容差进行判定；同时行为风控给出机器人评分，命中即跳转 <code>/404.html</code>。</li>
+      <li><b>签发票据并返回 A 站。</b>通过后生成 <code>aq_ticket</code> 追加到 A 站返回地址，A 站 SDK 使用 Cookie 中的 CK 复验签名与坐标。</li>
+    </ol>
+
+    <h2 id="ck">校验码 CK</h2>
+    <ul>
+      <li>格式：<code>^[A-Za-z0-9]{8,16}$</code>，SDK 默认生成 12 位（字符集 <code>ABCDEFGHJKLMNPQRSTUVWXYZ23456789</code>，去除易混淆字符）。</li>
+      <li>CK 同时作为随机种子与票据签名密钥：同一 CK + 产品 ⇒ 完全相同的画面、缺口、目标坐标与旋转角度。</li>
+      <li>SDK 会在 A 站写入以下 Cookie（<code>Path=/; SameSite=Lax; Max-Age=1800</code>，HTTPS 下带 <code>Secure</code>）：</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="api">
+        <thead><tr><th>Cookie</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><code>aq_ck</code></td><td>8–16 位随机校验码，返回时用于验签与复验坐标</td></tr>
+          <tr><td><code>aq_return</code></td><td>跳转前保存的 A 站页面 URL，验证通过后据此返回</td></tr>
+          <tr><td><code>aq_product</code></td><td>本次指定或抽取的产品（1–4 / auto）</td></tr>
+          <tr><td><code>aq_site</code></td><td>可选的站点标识 siteKey</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>本站 API 同样会保存 <code>aq_ck</code>、<code>aq_return</code> 等 Cookie，并在验证通过后写入 <code>aq_coords</code>（最近一次载入的图形坐标）与 <code>aq_pass</code>。</p>
+
+    <h2 id="api-sdk">SDK API</h2>
+    <h3>AQ.verify(options)</h3>
+    <p>生成 CK、写入 Cookie 并跳转至本站 API。返回 <code>{ url, ck }</code>。</p>
+    <div class="table-wrap">
+      <table class="api">
+        <thead><tr><th>参数</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>product</code></td><td>string | number</td><td><code>'auto'</code>（默认）或 <code>1</code>/<code>2</code>/<code>3</code>/<code>4</code>，也可用 <code>slide</code>/<code>rotate</code>/<code>flip</code>/<code>drag</code></td></tr>
+          <tr><td><code>siteKey</code></td><td>string</td><td>站点标识，原样透传并在 API 页保存</td></tr>
+          <tr><td><code>ck</code></td><td>string</td><td>可选，自定义 8–16 位 CK（合法时生效，否则自动生成）</td></tr>
+          <tr><td><code>ckLength</code></td><td>number</td><td>可选，CK 长度，范围 8–16，默认 12</td></tr>
+          <tr><td><code>returnUrl</code></td><td>string</td><td>可选，指定验证后返回的 URL，默认当前页面（去除旧 <code>aq_ticket</code>）</td></tr>
+          <tr><td><code>redirect</code></td><td>boolean</td><td>设为 <code>false</code> 时只返回地址不跳转，默认 <code>true</code></td></tr>
+          <tr><td><code>onBeforeRedirect</code></td><td>function</td><td>跳转前回调 <code>(url, ck)</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>AQ.handleReturn(options)</h3>
+    <p>在 A 站页面加载时调用。检测地址栏 <code>aq_ticket</code>，完成签名与坐标复验，并清理地址栏参数。返回 <code>{ ticket, payload, target }</code> 或 <code>null</code>。</p>
+    <div class="table-wrap">
+      <table class="api">
+        <thead><tr><th>回调</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>onPass(payload, info)</code></td><td>校验通过；<code>info.coords</code> 为 <code>{ x, y }</code>，<code>payload</code> 为票据载荷</td></tr>
+          <tr><td><code>onFail(reason)</code></td><td>校验失败；<code>reason</code> 为 <code>'signature'</code>（票据缺失/验签失败）或 <code>'invalid'</code>（坐标不符或过期）</td></tr>
+          <tr><td><code>onNone()</code></td><td>地址栏无 <code>aq_ticket</code> 时触发</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="products">四个产品</h2>
+    <div class="table-wrap">
+      <table class="api">
+        <thead><tr><th>编号</th><th>标识</th><th>形态</th><th>交互</th></tr></thead>
+        <tbody>
+          <tr><td><code>1</code></td><td><code>slide</code></td><td>水平滑动</td><td>推动下方滑动条，上方图块同步水平运动，使缺失部分完整</td></tr>
+          <tr><td><code>2</code></td><td><code>rotate</code></td><td>滑动 · 旋转</td><td>图块同步水平运动并旋转，需同时对准位置与角度</td></tr>
+          <tr><td><code>3</code></td><td><code>flip</code></td><td>滑动 · 旋转 · 翻转</td><td>在移动、旋转的同时于路径上不定期翻转，需同时对准位置、角度与朝向</td></tr>
+          <tr><td><code>4</code></td><td><code>drag</code></td><td>自由拖动</td><td>直接拖动图块，使其落入画面缺口</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>画面风格由 CK 确定性随机决定，共四种：<b>油画</b>、<b>水墨画</b>、<b>几何</b>、<b>抽象</b>。同一 CK 与产品在任意设备上都会得到同一幅画与同一处缺口，便于复验。</p>
+
+    <h2 id="api-endpoints">API 接口</h2>
+    <p>本站所有产品共享统一入口，按产品分发到独立调用页：</p>
+<pre class="code"><span class="k">GET</span> https://aq.xn--yus296h.ltd/api/?ck=<span class="s">A1B2C3D4E5F6</span>&amp;product=<span class="n">auto</span>&amp;return=<span class="s">https%3A%2F%2Fa-site.example%2Fpage</span>&amp;site=<span class="s">my-site</span></pre>
+    <div class="table-wrap">
+      <table class="api">
+        <thead><tr><th>参数</th><th>必填</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>ck</code></td><td>是</td><td>8–16 位字母数字校验码；也支持别名 <code>code</code>，缺失时回退读取 Cookie <code>aq_ck</code></td></tr>
+          <tr><td><code>product</code></td><td>否</td><td><code>auto</code>（默认）/ <code>1</code>–<code>4</code> / <code>slide|rotate|flip|drag</code>；别名 <code>p</code></td></tr>
+          <tr><td><code>return</code></td><td>否</td><td>A 站返回地址（仅接受 http/https），也支持 <code>r</code>、<code>redirect</code> 或 Cookie <code>aq_return</code></td></tr>
+          <tr><td><code>site</code></td><td>否</td><td>站点标识，写入 Cookie <code>aq_site</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>产品独立调用地址（可直达，CK 可走参数或 Cookie）：</p>
+<pre class="code">/api/p1/   <span class="c">— 水平滑动</span>
+/api/p2/   <span class="c">— 滑动 · 旋转</span>
+/api/p3/   <span class="c">— 滑动 · 旋转 · 翻转</span>
+/api/p4/   <span class="c">— 自由拖动</span></pre>
+
+    <h2 id="verify">坐标与票据</h2>
+    <p>用户提交后，挑战页会先「载入」图块坐标（写入 <code>localStorage.aq_coords_&lt;CK&gt;</code> 与 Cookie <code>aq_coords</code>），再与由 CK 推导的目标比对：</p>
+    <ul>
+      <li>滑动类：进度 <code>p</code> 容差 ±<code>0.014</code>，旋转角度容差 ±7°，产品 3 额外校验水平/垂直翻转状态完全一致。</li>
+      <li>拖动类：图块中心与缺口中心的像素距离 ≤ 15px（画布 880×480）。</li>
+    </ul>
+    <p>通过后生成 <code>aq_ticket</code>（<code>base64url(payload).signature</code>），通过 <code>return</code> 地址回到 A 站：</p>
+    <div class="table-wrap">
+      <table class="api">
+        <thead><tr><th>字段</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>v</code></td><td>协议版本，当前为 1</td></tr>
+          <tr><td><code>ck</code></td><td>本次校验码</td></tr>
+          <tr><td><code>p</code></td><td>产品编号 1–4</td></tr>
+          <tr><td><code>x</code> / <code>y</code></td><td>载入的图块中心归一化坐标</td></tr>
+          <tr><td><code>s</code></td><td>滑动进度 <code>p</code>（拖动类为 <code>null</code>）</td></tr>
+          <tr><td><code>r</code></td><td>旋转角度（度）</td></tr>
+          <tr><td><code>f</code></td><td>翻转位：1 = 水平翻转，2 = 垂直翻转</td></tr>
+          <tr><td><code>st</code></td><td>画面风格（oil / ink / geo / abstract）</td></tr>
+          <tr><td><code>t</code> / <code>n</code></td><td>签发时间戳与随机 nonce</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>签名算法：<code>sha256(body + "|" + ck + "|aqbot.ticket.v1").slice(0, 32)</code>。SDK 的 <code>handleReturn</code> 会用 CK 重新推导目标并校验坐标与 10 分钟有效期，无需 A 站自行实现。</p>
+
+    <h2 id="risk">风控与 404</h2>
+    <p>提交验证时会对环境与交互行为打分，命中阈值（≥ 60）直接跳转至本站 <code>/404.html</code>「你已被鉴定为机器人」：</p>
+    <ul>
+      <li>环境特征：<code>navigator.webdriver</code>、无头浏览器 UA（HeadlessChrome / Puppeteer / Playwright / Selenium 等）、异常屏幕尺寸、缺失语言环境。</li>
+      <li>事件可信度：非用户触发的合成事件（<code>isTrusted === false</code>）。</li>
+      <li>交互节奏：未发生任何拖动、耗时过短、拖动采样点过少。</li>
+      <li>轨迹特征：滑动一次跳变到位、匀速机械步进、快速绝对直线拖动、短时间多次失败提交。</li>
+    </ul>
+    <p>未命中风控但坐标不吻合时不会跳转 404，仅提示重试并重置图块；A 站可通过 <code>AQ.handleReturn</code> 的 <code>onFail</code> 处理无效票据。</p>
+
+    <h2 id="faq">常见问题</h2>
+    <h3>Cookie 丢失导致校验失败？</h3>
+    <p>请确保 A 站与跳转过程没有被隔离 Cookie；<code>aq_ck</code> 会随请求保存在 A 站，若被清理则 <code>onFail('signature')</code>，重新调用 <code>AQ.verify()</code> 即可。</p>
+    <h3>可以直接调用 /api/pN/ 吗？</h3>
+    <p>可以，但必须携带合法 CK（参数或 Cookie）。直接访问 <code>/api/</code> 且缺少 CK 时会展示说明页与「生成随机校验码并体验」按钮。</p>
+    <h3>已验证通过的票据能复用吗？</h3>
+    <p>不能：<code>handleReturn</code> 成功后立即清空 <code>aq_ck</code>，且票据超过 10 分钟或 CK 不匹配都会失效。</p>
+  </article>
+</div>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>© AQ 人机验证 · aq.xn--yus296h.ltd</span>
+    <div class="footer-links">
+      <a href="/">产品介绍</a>
+      <a href="/cs/">真实体验</a>
+      <a href="/sdk/">SDK 手册</a>
+      <a href="/beta/">Beta</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 站演示 · 产品 2 滑动 · 旋转 · AQ 人机验证</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body class="demo-page">
+<header class="demo-topbar">
+  <div class="demo-topbar-inner">
+    <a class="demo-site" href="/cs/"><span class="demo-site-dot">A</span>A 站 · 受保护页面演示</a>
+    <a href="/cs/" style="color:var(--muted);font-size:13px;text-decoration:none">← 返回体验列表</a>
+  </div>
+</header>
+
+<main class="demo-main">
+  <div class="demo-banner">
+    <span class="chip chip-accent">cs / p2 · 产品 2 · rotate</span>
+    <h1>开发者中心：验证组件接入指南与示例清单</h1>
+    <p>本页面模拟受保护的 A 站。产品 2 在图块水平移动的同时加入旋转运动，用户需要同时对准位置与角度；页面通过 SDK 跳转验证，通过后返回并解锁内容。</p>
+  </div>
+
+  <div class="demo-pass" id="demo-pass" hidden>
+    <b>人机验证通过</b>
+    <span>已载入坐标 <span class="mono" id="pass-coords">—</span></span>
+    <span class="mono" id="pass-payload">—</span>
+  </div>
+
+  <div class="demo-gate" id="demo-gate">
+    <div class="demo-content">
+      <h2>旋转让轨迹伪造更难</h2>
+      <p>在产品 1 中，图块只沿水平方向运动；产品 2 让图块的角度随滑动进度线性变化，缺口也按同一角度旋转切出。攻击者不仅要找到水平位置，还要同时匹配角度，否则即使位置重合也无法完成拼图。</p>
+      <p>由于 CK 固定后旋转函数完全确定，正常用户只需观察缺口朝向即可拖动滑块；验证端则通过 <span class="code-inline">rot</span> 与 <span class="code-inline">p</span> 两个量同时校验。</p>
+      <h2>坐标载入格式</h2>
+      <pre class="code">// 挑战页提交时载入的坐标示例
+{
+  "ck": "K7M2QX9W4T",
+  "product": 2,
+  "style": "ink",
+  "x": 0.5312,      // 图块中心归一化横坐标
+  "y": 0.4408,      // 图块中心归一化纵坐标
+  "p": 0.5411,      // 滑动进度
+  "rot": 194.8,     // 旋转角度（度）
+  "flipH": false,
+  "flipV": false
+}</pre>
+      <h3>容差策略</h3>
+      <p>滑动进度容差 ±0.014，角度容差 ±7°。超过容差即判定未对齐，提示重试并重置图块，不影响再次尝试；只有风控命中才会跳转 404。</p>
+    </div>
+
+    <div class="gate-overlay" id="gate-overlay">
+      <div class="gate-card">
+        <div class="gate-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.6C7.9 19.3 5 15.4 5 11V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.4 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2>此内容受 AQ 人机验证保护</h2>
+        <p>点击下方按钮，将由 AQ 验证中心呈现随机绘画拼图（产品固定为「滑动 · 旋转」），完成后自动返回并解锁全文。</p>
+        <button class="btn btn-primary" type="button" id="gate-btn">我是人类，继续访问</button>
+        <div class="gate-note">AQ.verify({ product: 2, siteKey: 'cs-p2' })</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-fail" id="demo-fail"></div>
+</main>
+
+<script src="../sdk/aqbot.js"></script>
+<script>
+  AQ.handleReturn({
+    onPass: function (payload) {
+      document.getElementById('demo-gate').classList.add('unlocked');
+      document.getElementById('gate-overlay').style.display = 'none';
+      document.getElementById('demo-pass').hidden = false;
+      document.getElementById('pass-coords').textContent = 'x=' + payload.x + ' · y=' + payload.y + ' · rot=' + payload.r + '°';
+      document.getElementById('pass-payload').textContent = 'CK ' + payload.ck + ' · 产品 ' + payload.p + ' · ' + payload.st;
+    },
+    onFail: function (reason) {
+      document.getElementById('demo-fail').textContent = '票据校验失败（' + reason + '），请重新点击验证。';
+    }
+  });
+  document.getElementById('gate-btn').addEventListener('click', function () {
+    AQ.verify({ product: 2, siteKey: 'cs-p2' });
+  });
+</script>
+</body>
+</html>

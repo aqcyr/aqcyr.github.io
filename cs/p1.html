@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 站演示 · 产品 1 水平滑动 · AQ 人机验证</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body class="demo-page">
+<header class="demo-topbar">
+  <div class="demo-topbar-inner">
+    <a class="demo-site" href="/cs/"><span class="demo-site-dot">A</span>A 站 · 受保护页面演示</a>
+    <a href="/cs/" style="color:var(--muted);font-size:13px;text-decoration:none">← 返回体验列表</a>
+  </div>
+</header>
+
+<main class="demo-main">
+  <div class="demo-banner">
+    <span class="chip chip-accent">cs / p1 · 产品 1 · slide</span>
+    <h1>访问白皮书：如何确认一次访问来自人类</h1>
+    <p>本页面模拟受保护的 A 站。点击下方按钮后，SDK 会生成 8–16 位随机校验码 CK 并跳转到 AQ API，由随机码抽取一种绘画拼图产品；完成验证后将携带票据回到本页并解锁全文。</p>
+  </div>
+
+  <div class="demo-pass" id="demo-pass" hidden>
+    <b>人机验证通过</b>
+    <span>已载入坐标 <span class="mono" id="pass-coords">—</span></span>
+    <span class="mono" id="pass-payload">—</span>
+  </div>
+
+  <div class="demo-gate" id="demo-gate">
+    <div class="demo-content">
+      <h2>1. 为什么仅靠滑动拼图还不够</h2>
+      <p>早期的滑块验证只判断「是否拖到了终点」，脚本可以在毫秒内把滑块瞬间推到正确位置。AQ 的方案是：先由 A 站生成一段 8–16 位的随机校验码 CK，再让 CK 同时充当画面种子与坐标密钥。攻击者在没有 CK 的情况下，无法预知缺口位置，也无法伪造合法票据。</p>
+      <h2>2. 随机码驱动的确定性随机</h2>
+      <p>同一 CK 与产品在任意设备上都会生成完全相同的画面、缺口、旋转角度与翻转序列；但换一个 CK，画面风格（油画、水墨画、几何、抽象）与拼图参数都会随之改变。验证端只需要 CK 即可复算目标坐标。</p>
+      <h2>3. 坐标载入与风控评分</h2>
+      <p>提交时，挑战页会先载入图块坐标（归一化的 x / y，以及滑动进度、角度、翻转位），随后与 CK 推导出的目标比对；同时收集环境特征与交互轨迹进行机器人评分。命中风控阈值会直接跳转 404 拦截页。</p>
+      <pre class="code">// 本页面实际使用的 SDK 调用
+AQ.verify({ product: 1, siteKey: 'cs-p1' });
+
+AQ.handleReturn({
+  onPass: function (payload, info) {
+    // payload.x / payload.y 即本次载入的图形坐标
+    // info.coords 为 { x, y }
+  }
+});</pre>
+      <h3>接入清单</h3>
+      <p>引入 aqbot.js、调用 AQ.verify()、在页面加载时调用 AQ.handleReturn()，三步即可完成接入。详细参数与票据字段见 SDK 手册。</p>
+    </div>
+
+    <div class="gate-overlay" id="gate-overlay">
+      <div class="gate-card">
+        <div class="gate-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.6C7.9 19.3 5 15.4 5 11V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.4 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2>此内容受 AQ 人机验证保护</h2>
+        <p>点击下方按钮，将由 AQ 验证中心呈现随机绘画拼图（产品固定为「水平滑动」），完成后自动返回并解锁全文。</p>
+        <button class="btn btn-primary" type="button" id="gate-btn">我是人类，继续访问</button>
+        <div class="gate-note">AQ.verify({ product: 1, siteKey: 'cs-p1' })</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-fail" id="demo-fail"></div>
+</main>
+
+<script src="../sdk/aqbot.js"></script>
+<script>
+  AQ.handleReturn({
+    onPass: function (payload) {
+      document.getElementById('demo-gate').classList.add('unlocked');
+      document.getElementById('gate-overlay').style.display = 'none';
+      document.getElementById('demo-pass').hidden = false;
+      document.getElementById('pass-coords').textContent = 'x=' + payload.x + ' · y=' + payload.y + ' · rot=' + payload.r + '°';
+      document.getElementById('pass-payload').textContent = 'CK ' + payload.ck + ' · 产品 ' + payload.p + ' · ' + payload.st;
+    },
+    onFail: function (reason) {
+      document.getElementById('demo-fail').textContent = '票据校验失败（' + reason + '），请重新点击验证。';
+    }
+  });
+  document.getElementById('gate-btn').addEventListener('click', function () {
+    AQ.verify({ product: 1, siteKey: 'cs-p1' });
+  });
+</script>
+</body>
+</html>

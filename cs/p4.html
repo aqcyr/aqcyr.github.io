@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 站演示 · 产品 4 自由拖动 · AQ 人机验证</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body class="demo-page">
+<header class="demo-topbar">
+  <div class="demo-topbar-inner">
+    <a class="demo-site" href="/cs/"><span class="demo-site-dot">A</span>A 站 · 受保护页面演示</a>
+    <a href="/cs/" style="color:var(--muted);font-size:13px;text-decoration:none">← 返回体验列表</a>
+  </div>
+</header>
+
+<main class="demo-main">
+  <div class="demo-banner">
+    <span class="chip chip-accent">cs / p4 · 产品 4 · drag</span>
+    <h1>工单系统：提交一张高优先级请求</h1>
+    <p>本页面模拟受保护的 A 站。产品 4 不提供滑动条，用户需要按住图块，直接拖动到画面缺口处；图块位置同样会被载入为归一化坐标并随 CK 校验。</p>
+  </div>
+
+  <div class="demo-pass" id="demo-pass" hidden>
+    <b>人机验证通过</b>
+    <span>已载入坐标 <span class="mono" id="pass-coords">—</span></span>
+    <span class="mono" id="pass-payload">—</span>
+  </div>
+
+  <div class="demo-gate" id="demo-gate">
+    <div class="demo-content">
+      <h2>自由拖动为什么更难被脚本模拟</h2>
+      <p>滑动类产品的轨迹维度是单轴的，而自由拖动需要在二维平面上把图块移动到缺口中心。机器人常见的做法是瞬间位移或绝对直线拖动，这恰好会触发风控中的「轨迹特征」判定。</p>
+      <p>人类拖动时会出现自然的减速、微调与轻微偏移；挑战页记录的拖动路径、采样点数量与持续时间，都会参与最终的机器人评分。</p>
+      <h2>坐标与容差</h2>
+      <p>产品 4 的缺口中心取自画面中部随机区域，图块初始位于右下角。提交后计算图块中心与缺口中心的像素距离，距离不超过 15px 即判定完成，并载入归一化坐标 <span class="code-inline">x / y</span> 供验证端复算。</p>
+      <pre class="code">// 产品 4 的坐标载荷
+{
+  "p": 4,
+  "x": 0.4421,
+  "y": 0.5104,
+  "s": null,
+  "r": 0,
+  "f": 0
+}</pre>
+      <h3>风控阈值</h3>
+      <p>命中风控阈值（≥ 60 分）将跳转 404 拦截页；正常操作即使没有对齐也只会收到「请再试一次」的提示，图块回到初始位置。</p>
+    </div>
+
+    <div class="gate-overlay" id="gate-overlay">
+      <div class="gate-card">
+        <div class="gate-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.6C7.9 19.3 5 15.4 5 11V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.4 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2>此内容受 AQ 人机验证保护</h2>
+        <p>点击下方按钮，将由 AQ 验证中心呈现随机绘画拼图（产品固定为「自由拖动」），完成后自动返回并解锁全文。</p>
+        <button class="btn btn-primary" type="button" id="gate-btn">我是人类，继续访问</button>
+        <div class="gate-note">AQ.verify({ product: 4, siteKey: 'cs-p4' })</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-fail" id="demo-fail"></div>
+</main>
+
+<script src="../sdk/aqbot.js"></script>
+<script>
+  AQ.handleReturn({
+    onPass: function (payload) {
+      document.getElementById('demo-gate').classList.add('unlocked');
+      document.getElementById('gate-overlay').style.display = 'none';
+      document.getElementById('demo-pass').hidden = false;
+      document.getElementById('pass-coords').textContent = 'x=' + payload.x + ' · y=' + payload.y + ' · rot=' + payload.r + '°';
+      document.getElementById('pass-payload').textContent = 'CK ' + payload.ck + ' · 产品 ' + payload.p + ' · ' + payload.st;
+    },
+    onFail: function (reason) {
+      document.getElementById('demo-fail').textContent = '票据校验失败（' + reason + '），请重新点击验证。';
+    }
+  });
+  document.getElementById('gate-btn').addEventListener('click', function () {
+    AQ.verify({ product: 4, siteKey: 'cs-p4' });
+  });
+</script>
+</body>
+</html>

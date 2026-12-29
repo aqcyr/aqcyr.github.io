@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A 站演示 · 产品 3 滑动 · 旋转 · 翻转 · AQ 人机验证</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body class="demo-page">
+<header class="demo-topbar">
+  <div class="demo-topbar-inner">
+    <a class="demo-site" href="/cs/"><span class="demo-site-dot">A</span>A 站 · 受保护页面演示</a>
+    <a href="/cs/" style="color:var(--muted);font-size:13px;text-decoration:none">← 返回体验列表</a>
+  </div>
+</header>
+
+<main class="demo-main">
+  <div class="demo-banner">
+    <span class="chip chip-accent">cs / p3 · 产品 3 · flip</span>
+    <h1>会员专刊：随机绘画验证的设计笔记</h1>
+    <p>本页面模拟受保护的 A 站。产品 3 在移动与旋转的基础上加入路径翻转：滑动过程中图块会在若干随机阈值处水平或垂直翻转，用户需要同时对准位置、角度与朝向。</p>
+  </div>
+
+  <div class="demo-pass" id="demo-pass" hidden>
+    <b>人机验证通过</b>
+    <span>已载入坐标 <span class="mono" id="pass-coords">—</span></span>
+    <span class="mono" id="pass-payload">—</span>
+  </div>
+
+  <div class="demo-gate" id="demo-gate">
+    <div class="demo-content">
+      <h2>翻转事件从哪里来</h2>
+      <p>每个 CK 会确定 2–3 个翻转事件，事件包含一个位于 (0.1, 0.9) 的进度阈值与翻转轴（水平或垂直）。当滑动进度越过阈值时，图块对应轴翻转；目标缺口的朝向同样取目标进度处的翻转状态。</p>
+      <p>对于人类用户，这像是在滑动过程中「拼图偶尔翻个面」，只需观察缺口形状与图案朝向继续微调；对于脚本，轨迹必须精确到阈值两侧，同时还要匹配位置与角度。</p>
+      <h2>四种画面风格</h2>
+      <p>画面风格同样由 CK 决定：油画强调厚重笔触与光晕，水墨画以层叠远山、竹枝与印章构成，几何采用包豪斯式色块与网格，抽象则由流动色带与飞溅点组成。缺口从中挖取，并保留同样的纹理，使拼图无法仅凭纯色猜位。</p>
+      <pre class="code">// 由 CK 与产品推导目标（节选）
+const target = AQCore.deriveTarget(ck, 3);
+// target.hx / target.hy  缺口中心
+// target.rot             目标旋转角度
+// target.flipEvents      翻转事件阈值与轴向
+// target.flipAtTarget    目标处的水平 / 垂直翻转状态</pre>
+      <h3>校验逻辑</h3>
+      <p>产品 3 要求：滑动进度在容差内、旋转角度在 ±7° 内、水平与垂直翻转状态与目标完全一致。任意一项不符都只会提示重试，不会触发 404。</p>
+    </div>
+
+    <div class="gate-overlay" id="gate-overlay">
+      <div class="gate-card">
+        <div class="gate-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.6C7.9 19.3 5 15.4 5 11V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.4 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2>此内容受 AQ 人机验证保护</h2>
+        <p>点击下方按钮，将由 AQ 验证中心呈现随机绘画拼图（产品固定为「滑动 · 旋转 · 翻转」），完成后自动返回并解锁全文。</p>
+        <button class="btn btn-primary" type="button" id="gate-btn">我是人类，继续访问</button>
+        <div class="gate-note">AQ.verify({ product: 3, siteKey: 'cs-p3' })</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-fail" id="demo-fail"></div>
+</main>
+
+<script src="../sdk/aqbot.js"></script>
+<script>
+  AQ.handleReturn({
+    onPass: function (payload) {
+      document.getElementById('demo-gate').classList.add('unlocked');
+      document.getElementById('gate-overlay').style.display = 'none';
+      document.getElementById('demo-pass').hidden = false;
+      document.getElementById('pass-coords').textContent = 'x=' + payload.x + ' · y=' + payload.y + ' · rot=' + payload.r + '°';
+      document.getElementById('pass-payload').textContent = 'CK ' + payload.ck + ' · 产品 ' + payload.p + ' · ' + payload.st;
+    },
+    onFail: function (reason) {
+      document.getElementById('demo-fail').textContent = '票据校验失败（' + reason + '），请重新点击验证。';
+    }
+  });
+  document.getElementById('gate-btn').addEventListener('click', function () {
+    AQ.verify({ product: 3, siteKey: 'cs-p3' });
+  });
+</script>
+</body>
+</html>

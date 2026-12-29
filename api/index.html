@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AQ · API 调度</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<main class="challenge-main" style="min-height:100vh">
+  <div class="challenge-wrap">
+    <div class="notice-card" id="notice" hidden></div>
+  </div>
+</main>
+<script src="../assets/js/aq-core.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var ck = (q.get('ck') || q.get('code') || '').trim() || AQCore.getCookie('aq_ck');
+  var ret = q.get('return') || q.get('r') || q.get('redirect') || AQCore.getCookie('aq_return') || '';
+  var productParam = q.get('product') || q.get('p') || 'auto';
+  var site = q.get('site') || '';
+
+  function showNotice(icon, title, desc, extraHtml) {
+    var el = document.getElementById('notice');
+    el.hidden = false;
+    el.innerHTML =
+      '<div class="notice-icon">' + icon + '</div>' +
+      '<h1>' + title + '</h1>' +
+      '<p>' + desc + '</p>' +
+      (extraHtml || '') +
+      '<div class="notice-actions">' +
+        '<button type="button" class="btn btn-primary" id="gen-btn">生成随机校验码并体验</button>' +
+        '<a class="btn btn-ghost" href="/sdk/">查看接入文档</a>' +
+        '<a class="btn btn-ghost" href="/">返回首页</a>' +
+      '</div>';
+    document.getElementById('gen-btn').addEventListener('click', function () {
+      var newCk = AQCore.genCk(12);
+      AQCore.setCookie('aq_ck', newCk, 1800);
+      location.href = '/api/?ck=' + encodeURIComponent(newCk) + '&product=auto';
+    });
+  }
+
+  if (!AQCore.validateCk(ck)) {
+    showNotice(
+      'CK',
+      '缺少或无效的校验码',
+      'AQ 的 API 需要由 A 站的 SDK 载入一段 8–16 位字母数字校验码（CK）后跳转访问。当前请求未携带合法 CK，因此无法生成验证挑战。',
+      '<pre class="code"><span class="c">// 正确的调用方式由 A 站 SDK 生成</span>\n' +
+      'https://aq.xn--yus296h.ltd/api/?ck=<span class="s">A1B2C3D4E5F6</span>&amp;product=<span class="n">auto</span>&amp;return=<span class="s">https://a-site.example/</span></pre>'
+    );
+    return;
+  }
+
+  // 校验返回地址，只允许 http/https
+  var returnUrl = '';
+  if (ret) {
+    try {
+      var u = new URL(ret, location.href);
+      if (u.protocol === 'http:' || u.protocol === 'https:') {
+        u.searchParams.delete('aq_ticket');
+        returnUrl = u.toString();
+      }
+    } catch (e) { returnUrl = ''; }
+  }
+
+  var product = AQCore.resolveProduct(ck, productParam);
+
+  // 将 CK、返回地址（跳转前保存的站点 URL）与产品写入本站 Cookie
+  AQCore.setCookie('aq_ck', ck, 1800);
+  AQCore.setCookie('aq_product', String(product), 1800);
+  if (returnUrl) AQCore.setCookie('aq_return', returnUrl, 1800);
+  if (site) AQCore.setCookie('aq_site', site, 1800);
+
+  var p = new URLSearchParams();
+  p.set('ck', ck);
+  p.set('product', String(product));
+  if (returnUrl) p.set('return', returnUrl);
+  if (site) p.set('site', site);
+
+  location.replace('p' + product + '/?' + p.toString());
+})();
+</script>
+</body>
+</html>
