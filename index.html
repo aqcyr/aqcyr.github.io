@@ -8,18 +8,19 @@
 <meta property="og:title" content="AQ 人机验证 · 每一幅画，都是一次人机验证">
 <meta property="og:description" content="可随时调用的防范机器人服务：四种绘画风格、四种拼图形态，纯静态零后端。">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0a0b0e">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/site.css">
 </head>
-<body>
+<body class="home">
 <nav class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="/"><span class="brand-mark">AQ</span><span class="brand-name">AQ 人机验证</span><span class="brand-sub">Anti-Bot</span></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">菜单</button>
     <div class="nav-links" id="nav-menu">
-      <a class="active" href="/">产品介绍</a>
-      <a href="/cs/">真实体验</a>
+      <a href="#products">产品</a>
+      <a href="#styles">画风</a>
+      <a href="#process">流程</a>
       <a href="/sdk/">SDK 手册</a>
       <a href="/beta/">Beta</a>
       <a class="nav-cta" href="/cs/">立即体验</a>
@@ -27,38 +28,27 @@
   </div>
 </nav>
 
-<header class="hero">
-  <div class="container hero-grid">
-    <div>
-      <span class="eyebrow">Anti-Bot Verification · 绘画拼图</span>
-      <h1>每一幅画，<br>都是一次<em>人机验证</em>。</h1>
-      <p class="lede">AQ 是一个可随时调用的防范机器人服务。受保护网站只需载入一段 8–16 位随机校验码并跳转至本站 API，访客便会在油画、水墨画、几何或抽象画面中完成一块拼图；坐标与随机码双重校验，机器人则被送往 404。</p>
+<header class="hero" id="top">
+  <canvas class="hero-field" id="field" aria-hidden="true"></canvas>
+  <div class="container hero-inner">
+    <div class="hero-kicker">
+      <span>AQ — Anti-Bot Verification</span>
+      <span>纯静态 · 零后端 · © 2026</span>
+    </div>
+    <h1 class="hero-title">
+      <span>每一幅画，</span>
+      <span>都是一次</span>
+      <span class="accent">人机验证。</span>
+    </h1>
+    <div class="hero-foot">
+      <p class="hero-lede">AQ 是一个可随时调用的防范机器人服务。受保护网站只需载入一段 8–16 位随机校验码并跳转至本站 API，访客便会在油画、水墨画、几何或抽象画面中完成一块拼图；坐标与随机码双重校验，机器人则被送往 404。</p>
       <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="/cs/">立即体验</a>
+        <a class="btn btn-primary btn-lg" href="/cs/">立即体验 <i>↗</i></a>
         <a class="btn btn-ghost btn-lg" href="/sdk/">阅读 SDK 手册</a>
       </div>
-      <div class="hero-stats">
-        <div class="hero-stat"><b>4</b><span>拼图产品形态</span></div>
-        <div class="hero-stat"><b>4</b><span>随机绘画风格</span></div>
-        <div class="hero-stat"><b>8–16</b><span>位随机校验码 CK</span></div>
-        <div class="hero-stat"><b>0</b><span>后端依赖 · 纯静态</span></div>
-      </div>
-    </div>
-    <div class="hero-art">
-      <div class="art-frame">
-        <div class="art-mat">
-          <canvas data-preview="auto" data-ck="AQHERO2026" data-product="2" data-p="0.3" aria-label="AQ 验证画面预览"></canvas>
-        </div>
-      </div>
-      <div class="art-plaque">
-        <span class="no">FIG. 01</span><i></i>
-        <span>CK 确定性随机</span><i></i>
-        <span>画布 880 × 480</span><i></i>
-        <span>同一 CK 重现同一幅画</span>
-      </div>
-      <span class="art-seal" aria-hidden="true">辨<br>机</span>
     </div>
   </div>
+  <div class="hero-scroll" aria-hidden="true">Scroll</div>
 </header>
 
 <div class="ribbon" aria-hidden="true">
@@ -90,18 +80,42 @@
   </div>
 </div>
 
-<section class="section">
+<section class="section sec-dark" id="about">
+  <div class="container">
+    <div class="about-grid reveal">
+      <div class="about-label">/ The Motto</div>
+      <div>
+        <p class="about-lead">以绘画与随机码的力量，带来无法被脚本复刻的数字验证体验。</p>
+        <p class="about-text">AQ 由随机校验码 CK 驱动：CK 既是画面种子，也是坐标密钥。同一 CK 与产品在任何设备上都会重现同一幅画与同一处缺口；换一个 CK，画风、缺口、旋转与翻转全部随之改变。验证端只需 CK 即可复算目标，无需数据库与后端。</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>4</b><span>拼图产品形态</span></div>
+          <div class="hero-stat"><b>4</b><span>随机绘画风格</span></div>
+          <div class="hero-stat"><b>8–16</b><span>位随机校验码 CK</span></div>
+          <div class="hero-stat"><b>0</b><span>后端依赖 · 纯静态</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section sec-light" id="products">
   <div class="container">
     <div class="section-head reveal">
-      <span class="kicker">Products</span>
-      <h2>四种产品形态，由随机码抽取</h2>
-      <p>每次验证只调用其一。A 站可以指定产品，也可以交给随机码自动抽取；画面风格同样由 CK 确定性随机决定。</p>
+      <div class="sec-row">
+        <h2 class="display">Products</h2>
+        <div class="sec-aside">
+          <span class="sec-index">/ 01</span>
+          <span class="sec-zh">四种产品形态，由随机码抽取</span>
+          <a class="pill-link" href="/cs/">全部体验</a>
+        </div>
+      </div>
+      <p class="sec-desc">每次验证只调用其一。A 站可以指定产品，也可以交给随机码自动抽取；画面风格同样由 CK 确定性随机决定。</p>
     </div>
     <div class="grid-4">
       <article class="card reveal">
         <div class="card-art"><canvas data-preview="auto" data-ck="AQP1DEMO2026" data-product="1" data-p="0.2" aria-label="产品 1 预览"></canvas></div>
         <div class="card-body">
-          <div class="card-top"><span class="card-num">PRODUCT 01</span><span class="chip">slide</span></div>
+          <div class="card-top"><span class="card-num">Product 01</span><span class="chip">slide</span></div>
           <h3>水平滑动</h3>
           <p>推动下方滑动条，上方图块同步水平运动，使缺失部分完整。</p>
           <a class="card-link" href="/cs/p1.html">真实体验</a>
@@ -110,7 +124,7 @@
       <article class="card reveal">
         <div class="card-art"><canvas data-preview="auto" data-ck="AQP2DEMO2026" data-product="2" data-p="0.24" aria-label="产品 2 预览"></canvas></div>
         <div class="card-body">
-          <div class="card-top"><span class="card-num">PRODUCT 02</span><span class="chip">rotate</span></div>
+          <div class="card-top"><span class="card-num">Product 02</span><span class="chip">rotate</span></div>
           <h3>滑动 · 旋转</h3>
           <p>推动滑动条，上方图块同步水平运动，同时旋转运动，使缺失部分完整。</p>
           <a class="card-link" href="/cs/p2.html">真实体验</a>
@@ -119,7 +133,7 @@
       <article class="card reveal">
         <div class="card-art"><canvas data-preview="auto" data-ck="AQP3DEMO2026" data-product="3" data-p="0.3" aria-label="产品 3 预览"></canvas></div>
         <div class="card-body">
-          <div class="card-top"><span class="card-num">PRODUCT 03</span><span class="chip">flip</span></div>
+          <div class="card-top"><span class="card-num">Product 03</span><span class="chip">flip</span></div>
           <h3>滑动 · 旋转 · 翻转</h3>
           <p>图块在移动与旋转的同时，于路径上不定期翻转，使缺失部分完整。</p>
           <a class="card-link" href="/cs/p3.html">真实体验</a>
@@ -128,7 +142,7 @@
       <article class="card reveal">
         <div class="card-art"><canvas data-preview="auto" data-ck="AQP4DEMO2026" data-product="4" aria-label="产品 4 预览"></canvas></div>
         <div class="card-body">
-          <div class="card-top"><span class="card-num">PRODUCT 04</span><span class="chip">drag</span></div>
+          <div class="card-top"><span class="card-num">Product 04</span><span class="chip">drag</span></div>
           <h3>自由拖动</h3>
           <p>通过拖动图块，使其落入画面缺口，完成验证。</p>
           <a class="card-link" href="/cs/p4.html">真实体验</a>
@@ -138,18 +152,23 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section sec-dark" id="styles">
   <div class="container">
     <div class="section-head reveal">
-      <span class="kicker">Paintings</span>
-      <h2>四种画面风格，均从同一随机码生长</h2>
-      <p>缺口与拼图块都从整幅画中精确裁取，保留笔触、纹理与光影；同一 CK 与产品在任何设备上都能重现同一幅画。</p>
+      <div class="sec-row">
+        <h2 class="display">Styles</h2>
+        <div class="sec-aside">
+          <span class="sec-index">/ 02</span>
+          <span class="sec-zh">四种画面风格，均从同一随机码生长</span>
+        </div>
+      </div>
+      <p class="sec-desc">缺口与拼图块都从整幅画中精确裁取，保留笔触、纹理与光影；同一 CK 与产品在任何设备上都能重现同一幅画。</p>
     </div>
     <div class="grid-4">
       <article class="card reveal">
         <div class="card-art"><canvas data-preview="oil" data-seed="aq-home-oil" aria-label="油画风格"></canvas></div>
         <div class="card-body">
-          <div class="card-top"><span class="card-num">STYLE 01</span><span class="chip">oil</span></div>
+          <div class="card-top"><span class="card-num">Style 01</span><span class="chip">oil</span></div>
           <h3>油画</h3>
           <p>厚涂笔触、暖色天光与水面反光，画面层次丰富。</p>
         </div>
@@ -157,7 +176,7 @@
       <article class="card reveal">
         <div class="card-art"><canvas data-preview="ink" data-seed="aq-home-ink" aria-label="水墨画风格"></canvas></div>
         <div class="card-body">
-          <div class="card-top"><span class="card-num">STYLE 02</span><span class="chip">ink</span></div>
+          <div class="card-top"><span class="card-num">Style 02</span><span class="chip">ink</span></div>
           <h3>水墨画</h3>
           <p>宣纸底色、层叠远山、竹枝飞鸟与朱红印章。</p>
         </div>
@@ -165,7 +184,7 @@
       <article class="card reveal">
         <div class="card-art"><canvas data-preview="geo" data-seed="aq-home-geo" aria-label="几何风格"></canvas></div>
         <div class="card-body">
-          <div class="card-top"><span class="card-num">STYLE 03</span><span class="chip">geo</span></div>
+          <div class="card-top"><span class="card-num">Style 03</span><span class="chip">geo</span></div>
           <h3>几何</h3>
           <p>包豪斯式色块、网格分栏、圆弧与点阵构成。</p>
         </div>
@@ -173,7 +192,7 @@
       <article class="card reveal">
         <div class="card-art"><canvas data-preview="abstract" data-seed="aq-home-abstract" aria-label="抽象风格"></canvas></div>
         <div class="card-body">
-          <div class="card-top"><span class="card-num">STYLE 04</span><span class="chip">abstract</span></div>
+          <div class="card-top"><span class="card-num">Style 04</span><span class="chip">abstract</span></div>
           <h3>抽象</h3>
           <p>流动色带、柔光色斑、细弧线与飞溅墨点。</p>
         </div>
@@ -182,12 +201,17 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section sec-light" id="process">
   <div class="container">
     <div class="section-head reveal">
-      <span class="kicker">How it works</span>
-      <h2>一次验证的完整链路</h2>
-      <p>从 A 站生成 CK 到携带票据返回，全程通过本站 API 与 SDK 协作完成。</p>
+      <div class="sec-row">
+        <h2 class="display">Process</h2>
+        <div class="sec-aside">
+          <span class="sec-index">/ 03</span>
+          <span class="sec-zh">一次验证的完整链路</span>
+        </div>
+      </div>
+      <p class="sec-desc">从 A 站生成 CK 到携带票据返回，全程通过本站 API 与 SDK 协作完成。</p>
     </div>
     <div class="flow reveal">
       <div class="flow-item">
@@ -210,12 +234,17 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section sec-dark" id="integration">
   <div class="container">
     <div class="section-head reveal">
-      <span class="kicker">Integration</span>
-      <h2>三步接入受保护网站</h2>
-      <p>没有构建步骤、没有后端依赖：引入脚本、发起验证、处理返回票据。</p>
+      <div class="sec-row">
+        <h2 class="display">Integration</h2>
+        <div class="sec-aside">
+          <span class="sec-index">/ 04</span>
+          <span class="sec-zh">三步接入受保护网站</span>
+        </div>
+      </div>
+      <p class="sec-desc">没有构建步骤、没有后端依赖：引入脚本、发起验证、处理返回票据。</p>
     </div>
     <div class="integration-grid reveal">
       <div>
@@ -240,23 +269,24 @@
       <div class="card api-card">
         <div class="card-top"><span class="card-num">API</span><span class="chip chip-gold">aq.xn--yus296h.ltd</span></div>
         <h3>统一入口，产品自动分发</h3>
-        <p><span class="code-inline">/api/?ck=…&amp;product=auto&amp;return=…</span> 会校验 CK、保存返回地址 Cookie，并按产品跳转到 <span class="code-inline">/api/p1/</span> ~ <span class="code-inline">/api/p4/</span>。四种产品也可以直接调用，完整参数、票据字段与风控规则见 <a href="/sdk/">SDK 手册</a>。</p>
+        <p><span class="code-inline">/api/?ck=…&amp;product=auto&amp;return=…</span> 会校验 CK、保存返回地址 Cookie，并按产品跳转到 <span class="code-inline">/api/p1/</span> ~ <span class="code-inline">/api/p4/</span>。四种产品也可以直接调用，完整参数、票据字段与风控规则见 <a href="/sdk/">SDK 手册</a>，或下载 <a href="/sdk/aqbot-sdk.md" download="aqbot-sdk.md">纯文本 Markdown 文档</a>。</p>
         <a class="card-link" href="/sdk/">查看接入手册</a>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="section sec-light" id="start">
   <div class="container">
     <div class="cta-panel reveal">
       <div>
         <span class="kicker">Try it now</span>
-        <h2>亲手完成一次随机绘画验证</h2>
+        <h2 class="display">Start Now</h2>
+        <h2 class="cta-zh">亲手完成一次随机绘画验证</h2>
         <p>四个体验页模拟真实 A 站，通过 SDK 完成跳转、验证、坐标载入与票据返回的全流程。</p>
       </div>
       <div class="cta-actions">
-        <a class="btn btn-primary btn-lg" href="/cs/">进入真实体验</a>
+        <a class="btn btn-primary btn-lg" href="/cs/">进入真实体验 <i>↗</i></a>
         <a class="btn btn-ghost btn-lg" href="/sdk/aqbot.js" target="_blank" rel="noopener">查看 aqbot.js</a>
       </div>
     </div>
