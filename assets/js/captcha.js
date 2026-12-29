@@ -484,6 +484,21 @@
 
   Challenge.prototype.submit = function () {
     if (this.state !== 'idle') return;
+    // CK 绑定校验：提交时再次核对地址栏中的 ck 是否仍为本题绑定的 CK；
+    // 若被改写，则作废本次提交，回到原始 CK 的题目重新验证。
+    var locCk = '';
+    try { locCk = (new URLSearchParams(location.search).get('ck') || '').trim(); } catch (e) {}
+    if (locCk && locCk !== this.ck) {
+      this.state = 'fail';
+      this.toast('校验码已变更，正在重新载入验证', true);
+      var self1 = this;
+      setTimeout(function () {
+        var p = new URLSearchParams(location.search);
+        p.set('ck', self1.ck);
+        location.replace(location.pathname + '?' + p.toString());
+      }, 420);
+      return;
+    }
     if (this.tel.trusted && this.tel.downs === 0) {
       var self0 = this;
       this.el.stage.classList.add('shake');

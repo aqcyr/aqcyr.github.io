@@ -322,6 +322,7 @@ GET https://aq.xn--yus296h.ltd/api/?ck=A1B2C3D4E5F6&product=auto&return=https%3A
 - 缺少或无效 `ck`：静默跳转到 `/sdk/` 接入文档。
 - 有效 `ck`：写入 Cookie 后立即跳转到对应产品的 `/api/pN/`。
 - `product: 'auto'` 时由 CK 随机抽取产品；也可指定固定产品。
+- **CK 绑定校验**：挑战页加载与提交时都会核对地址栏 `ck` 是否与本轮下发并写入 Cookie `aq_ck` 的 CK 一致；若在验证过程中改写地址栏 `ck`，改写值会被忽略并回到原始 CK 重新出题/重新验证，不会按新 CK 通过。票据校验失败时，守卫不会解锁页面，而是重新弹出验证窗口。
 
 ### 10.2 产品调用页
 

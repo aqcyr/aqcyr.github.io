@@ -30,7 +30,16 @@
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var ck = (q.get('ck') || '').trim() || AQCore.getCookie('aq_ck');
+  var urlCk = (q.get('ck') || '').trim();
+  var cookieCk = AQCore.getCookie('aq_ck');
+  // CK 绑定校验：地址栏中的 ck 必须与本轮发起验证时下发的 CK（Cookie）一致；
+  // 若被人为改写，则忽略改写值，回到原始 CK 重新校验，绝不按新 ck 重新生成题目。
+  if (urlCk && AQCore.validateCk(urlCk) && cookieCk && AQCore.validateCk(cookieCk) && urlCk !== cookieCk) {
+    q.set('ck', cookieCk);
+    location.replace(location.pathname + '?' + q.toString());
+    return;
+  }
+  var ck = urlCk || cookieCk;
   if (!AQCore.validateCk(ck)) { location.replace('/api/'); return; }
   var ret = q.get('return') || AQCore.getCookie('aq_return') || '';
   AQCore.setCookie('aq_ck', ck, 1800);

@@ -104,7 +104,7 @@
       try {
         w.AQ.handleReturn({
           onPass: function () { setPass(); clearPending(); },
-          onFail: function () { /* 票据无效：清除待验证标记，本次放行，不立刻重跳避免循环 */ clearPending(); }
+          onFail: function () { /* 票据无效（含 CK 被改写等情况）：不解锁页面，继续弹出验证窗口 */ setPending(); showGate(); }
         });
       } catch (e) {}
     }
