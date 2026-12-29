@@ -508,7 +508,7 @@
     if (ok) {
       this.state = 'pass';
       this.el.stage.classList.add('passed');
-      this.showOverlay('验证通过', '坐标已载入，正在返回 A 站…');
+      this.showOverlay('验证通过', '坐标已载入并通过校验。');
       this.onPass(ans);
     } else {
       this.state = 'fail';

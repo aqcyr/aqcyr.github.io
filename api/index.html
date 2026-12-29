@@ -213,21 +213,7 @@
     return;
   }
 
-  /* CK 有效：写入 Cookie，展示载入过渡后跳转到对应产品 */
-  var shortCk = ck.length > 10 ? ck.slice(0, 5) + '…' + ck.slice(-4) : ck;
-  stateEl.innerHTML =
-    '<div class="notice-card dispatch-loader">' +
-      '<span class="kicker">Resolving CK</span>' +
-      '<h2>正在准备你的画作…</h2>' +
-      '<p>已解析校验码，正在按产品与画风载入画布、挖出缺口。</p>' +
-      '<div class="chips">' +
-        '<span class="chip chip-gold">' + esc(target.styleName) + '</span>' +
-        '<span class="chip">产品 ' + product + ' · ' + esc(AQCore.PRODUCTS[product - 1].name) + '</span>' +
-        '<span class="chip">CK ' + esc(shortCk) + '</span>' +
-      '</div>' +
-      '<div class="bar" aria-hidden="true"><i></i></div>' +
-    '</div>';
-
+  /* CK 有效：写入 Cookie 后立即跳转到对应产品（不再展示中间过渡页） */
   AQCore.setCookie('aq_ck', ck, 1800);
   AQCore.setCookie('aq_product', String(product), 1800);
   if (returnUrl) AQCore.setCookie('aq_return', returnUrl, 1800);
@@ -239,9 +225,7 @@
   if (returnUrl) next.set('return', returnUrl);
   if (site) next.set('site', site);
 
-  setTimeout(function () {
-    location.replace('p' + product + '/?' + next.toString());
-  }, 480);
+  location.replace('p' + product + '/?' + next.toString());
 })();
 </script>
 </body>

@@ -52,7 +52,7 @@ AQ 人机验证（AQ Bot）是一套纯静态、零后端的随机绘画拼图�
 | SDK 脚本 | `/sdk/aqbot.js` | A 站引入的唯一脚本，暴露全局对象 `AQ` |
 | SDK 文档 | `/sdk/aqbot-sdk.md` | 本文档（纯文本 Markdown） |
 | 完整手册 | `/sdk/` | 带目录高亮的在线 HTML 版本 |
-| 统一 API | `/api/` | 参数校验、请求诊断、产品分发与过渡页 |
+| 统一 API | `/api/` | 参数校验、请求诊断与产品分发 |
 | 产品调用页 | `/api/p1/` ~ `/api/p4/` | 四个产品的独立验证页 |
 | 拦截页 | `/404.html` | 风控命中后的机器人拦截页 |
 | 真实体验页 | `/cs/`、`/cs/p1.html` ~ `/cs/p4.html` | 模拟接入 SDK 的 A 站页面（仅为调用示例） |
@@ -124,6 +124,7 @@ AQ.handleReturn({
 ```
 
 - 触发：每次页面访问（顶级导航）以 `Math.random() < 0.33` 调用 `AQ.verify({ product: 'auto', siteKey: location.hostname })`。
+- 触发交互：命中 33% 后不会立即跳转，而是模糊页面背景并弹出窗口「此内容受 AQ 人机验证保护」，用户点击「我是人类，继续访问」后才跳转到 AQ 验证；跳转产品由受保护页随机抽取（1–4）后传给 `AQ.verify({ product })`。
 - 豁免：携带 `aq_ticket` 返回后由 `AQ.handleReturn()` 验票，通过即写入 `aq_gate` Cookie（`Domain=xn--yus296h.ltd`、`Path=/`、`Max-Age=5400`、`SameSite=Lax; Secure`），有效期内 `*.xn--yus296h.ltd` 下接入该守卫的项目都不再触发；到期后恢复 33% 概率。
 - 范围：只对引入该脚本的项目页面生效，不改变 AQ API（`/api/`）本身的行为；Cookie 值内含过期时间与校验标签，过期或伪造即视为无效。
 
@@ -317,7 +318,7 @@ GET https://aq.xn--yus296h.ltd/api/?ck=A1B2C3D4E5F6&product=auto&return=https%3A
 **行为说明**
 
 - 缺少或无效 `ck`：展示说明页（含请求诊断与示例），提供「生成随机校验码并体验」按钮，一键生成 12 位 CK 进入流程。
-- 有效 `ck`：先写入 Cookie，展示请求诊断与「正在准备你的画作…」过渡动画，约 480ms 后自动跳转到对应产品的 `/api/pN/`。
+- 有效 `ck`：写入 Cookie 后立即跳转到对应产品的 `/api/pN/`（无中间过渡页）。
 - `product: 'auto'` 时由 CK 随机抽取产品；也可指定固定产品。
 
 ### 10.2 产品调用页

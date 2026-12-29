@@ -101,7 +101,7 @@ console.log(res.ck, res.url);   <span class="c">// res = { url, ck }</span>
 <pre class="code" data-title="guard.html"><span class="c">&lt;!-- 放进 &lt;head&gt;，先 SDK 后守卫 --&gt;</span>
 &lt;script src=<span class="s">"https://aq.xn--yus296h.ltd/sdk/aqbot.js"</span>&gt;&lt;/script&gt;
 &lt;script src=<span class="s">"https://aq.xn--yus296h.ltd/sdk/aq-guard.js"</span>&gt;&lt;/script&gt;</pre>
-      <div class="callout"><b>行为：</b>每次页面访问（顶级导航）<code>Math.random() &lt; 0.33</code> 时调用 <code>AQ.verify({ product: 'auto' })</code> 送往验证；携带 <code>aq_ticket</code> 返回后由 <code>AQ.handleReturn()</code> 验票，通过即写入 <code>aq_gate</code> Cookie（<code>Domain=xn--yus296h.ltd</code>，<code>Max-Age=5400</code>，即 1.5 小时），有效期内这些项目下所有子域都不再触发。该守卫只作用于接入它的项目页面，不影响 AQ API 本身。</div>
+      <div class="callout"><b>行为：</b>每次页面访问（顶级导航）<code>Math.random() &lt; 0.33</code> 时先模糊页面背景并弹出窗口「此内容受 AQ 人机验证保护」，用户点击按钮后才跳转验证，跳转产品由受保护页随机抽取（1–4）传给 <code>AQ.verify({ product })</code>；携带 <code>aq_ticket</code> 返回后由 <code>AQ.handleReturn()</code> 验票，通过即写入 <code>aq_gate</code> Cookie（<code>Domain=xn--yus296h.ltd</code>，<code>Max-Age=5400</code>，即 1.5 小时），有效期内这些项目下所有子域都不再触发。该守卫只作用于接入它的项目页面，不影响 AQ API 本身。</div>
 
       <h2 id="flow">工作原理</h2>
       <ol>
@@ -243,7 +243,7 @@ console.log(res.ck, res.url);   <span class="c">// res = { url, ck }</span>
         </table>
       </div>
       <p><b>通用调用：</b>该接口面向任意网站，不限于本站——调用方无需在本站注册或备案，只要自行生成合法 CK 即可；<code>/cs/</code> 只是接入示例。</p>
-      <p><b>行为说明：</b>缺少或无效 CK 时展示说明页（含请求诊断与示例）并提供「生成随机校验码并体验」按钮；有效 CK 时先写入 Cookie、展示请求诊断与「正在准备你的画作…」过渡动画，约 480ms 后自动跳转到对应产品的 <code>/api/pN/</code>。</p>
+      <p><b>行为说明：</b>缺少或无效 CK 时展示说明页（含请求诊断与示例）并提供「生成随机校验码并体验」按钮；有效 CK 时写入 Cookie 后立即跳转到对应产品的 <code>/api/pN/</code>（无中间过渡页）。</p>
       <p><b>产品调用页</b>（可直达，CK 可走参数或 Cookie）：</p>
 <pre class="code" data-title="Endpoints">/api/p1/   <span class="c">— 水平滑动</span>
 /api/p2/   <span class="c">— 滑动 · 旋转</span>
