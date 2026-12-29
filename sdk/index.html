@@ -212,7 +212,7 @@ console.log(res.ck, res.url);   <span class="c">// res = { url, ck }</span>
         <li><b>产品 4</b>：<code>Tab</code> 聚焦画面后，方向键移动图块 6px，<code>Shift</code> + 方向键移动 18px，<code>Enter</code> / <code>空格</code> 提交。</li>
         <li>键盘操作与鼠标拖动共用同一套坐标校验与风控；键盘路径不计算拖动节奏惩罚。</li>
       </ul>
-      <p>挑战页还提供：<b>换一题</b>（保留当前产品与返回地址，仅生成新的 12 位 CK 重新作画）、<b>成功浮层</b>（X / Y / ROT 坐标、验证票据与「再验一次」）；尚未拖动就直接提交只会提示先完成拼图，不计入风控、不跳 404。</p>
+      <p>挑战页提供<b>成功浮层</b>（X / Y / ROT 坐标、验证票据与「再验一次」）；尚未拖动就直接提交只会提示先完成拼图，不计入风控、不跳 404。</p>
 
       <h2 id="styles">画面风格</h2>
       <div class="table-wrap">
@@ -320,7 +320,7 @@ console.log(res.ck, res.url);   <span class="c">// res = { url, ck }</span>
       <h3>可以直接调用 /api/pN/ 吗？</h3>
       <p>可以，但必须携带合法 CK（参数或 Cookie）。直接访问 <code>/api/</code> 且缺少 CK 时会展示说明页与「生成随机校验码并体验」按钮。</p>
       <h3>验证到一半可以换一题吗？</h3>
-      <p>可以。挑战页的「换一题」会保留当前产品与返回地址，只生成一个新的 12 位 CK 并重新载入画作。</p>
+      <p>不可以。挑战页已关闭「换一题」功能，每轮验证绑定当前 CK；需要重新验证请刷新页面或重新发起 <code>AQ.verify()</code>。</p>
       <h3>已验证通过的票据能复用吗？</h3>
       <p>不能：<code>handleReturn</code> 成功后立即清空 <code>aq_ck</code>，且票据超过 10 分钟、CK 不匹配或坐标不符都会失效。</p>
       <h3>为什么返回后收到 onFail('invalid')？</h3>

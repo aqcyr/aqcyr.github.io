@@ -115,7 +115,6 @@
         sliderHtml,
         '<div class="challenge-actions">',
           '<button type="button" class="btn btn-primary" id="aq-submit">验证并继续</button>',
-          '<button type="button" class="btn btn-ghost" id="aq-new" title="换一个随机校验码">换一题</button>',
           '<button type="button" class="btn btn-ghost" id="aq-reset">重置</button>',
         '</div>',
         '<div class="aq-toast" id="aq-toast" role="status" aria-live="polite"></div>',
@@ -138,7 +137,6 @@
       thumb: this.root.querySelector('#aq-thumb'),
       submit: this.root.querySelector('#aq-submit'),
       reset: this.root.querySelector('#aq-reset'),
-      newBtn: this.root.querySelector('#aq-new'),
       toast: this.root.querySelector('#aq-toast'),
       overlay: this.root.querySelector('#aq-overlay'),
       overlayTitle: this.root.querySelector('#aq-overlay-title'),
@@ -552,11 +550,6 @@
       self.reset();
       self.toast('已重置');
     });
-    if (this.el.newBtn) {
-      this.el.newBtn.addEventListener('click', function () {
-        self.newQuestion();
-      });
-    }
     window.addEventListener('resize', function () { self.updateThumb(); });
 
     if (this.product === 4) this.bindDrag();
