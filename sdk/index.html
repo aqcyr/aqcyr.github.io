@@ -96,6 +96,13 @@
 console.log(res.ck, res.url);   <span class="c">// res = { url, ck }</span>
 <span class="c">// location.href = res.url;</span></pre>
 
+      <h3>现成守卫脚本 aq-guard.js（33% 概率触发 + 1.5 小时 Cookie 豁免）</h3>
+      <p>如果想给整个站点一键加上「每次访问 33% 概率触发验证、通过后 1.5 小时内不再触发」，在 <code>&lt;head&gt;</code> 里再引入一个 <code>aq-guard.js</code> 即可（无需修改业务代码）：</p>
+<pre class="code" data-title="guard.html"><span class="c">&lt;!-- 放进 &lt;head&gt;，先 SDK 后守卫 --&gt;</span>
+&lt;script src=<span class="s">"https://aq.xn--yus296h.ltd/sdk/aqbot.js"</span>&gt;&lt;/script&gt;
+&lt;script src=<span class="s">"https://aq.xn--yus296h.ltd/sdk/aq-guard.js"</span>&gt;&lt;/script&gt;</pre>
+      <div class="callout"><b>行为：</b>每次页面访问（顶级导航）<code>Math.random() &lt; 0.33</code> 时调用 <code>AQ.verify({ product: 'auto' })</code> 送往验证；携带 <code>aq_ticket</code> 返回后由 <code>AQ.handleReturn()</code> 验票，通过即写入 <code>aq_gate</code> Cookie（<code>Domain=xn--yus296h.ltd</code>，<code>Max-Age=5400</code>，即 1.5 小时），有效期内这些项目下所有子域都不再触发。该守卫只作用于接入它的项目页面，不影响 AQ API 本身。</div>
+
       <h2 id="flow">工作原理</h2>
       <ol>
         <li><b>A 站生成 CK 并跳转。</b>SDK 生成 8–16 位随机校验码，写入 A 站 Cookie（<code>aq_ck</code>、<code>aq_return</code>、<code>aq_product</code>、可选 <code>aq_site</code>，有效期 1800 秒），随后跳转至本站 API 并指定产品。</li>

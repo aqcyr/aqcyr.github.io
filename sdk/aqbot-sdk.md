@@ -114,6 +114,19 @@ AQ.handleReturn({
 
 ---
 
+### 3.3 现成守卫脚本 `aq-guard.js`
+
+想让整站一键接入「每次访问 33% 概率触发验证、通过后 1.5 小时内不再触发」，在 `<head>` 中依次引入 SDK 与守卫即可：
+
+```html
+<script src="https://aq.xn--yus296h.ltd/sdk/aqbot.js"></script>
+<script src="https://aq.xn--yus296h.ltd/sdk/aq-guard.js"></script>
+```
+
+- 触发：每次页面访问（顶级导航）以 `Math.random() < 0.33` 调用 `AQ.verify({ product: 'auto', siteKey: location.hostname })`。
+- 豁免：携带 `aq_ticket` 返回后由 `AQ.handleReturn()` 验票，通过即写入 `aq_gate` Cookie（`Domain=xn--yus296h.ltd`、`Path=/`、`Max-Age=5400`、`SameSite=Lax; Secure`），有效期内 `*.xn--yus296h.ltd` 下接入该守卫的项目都不再触发；到期后恢复 33% 概率。
+- 范围：只对引入该脚本的项目页面生效，不改变 AQ API（`/api/`）本身的行为；Cookie 值内含过期时间与校验标签，过期或伪造即视为无效。
+
 ## 4. 工作原理
 
 1. **A 站生成 CK 并跳转。**
